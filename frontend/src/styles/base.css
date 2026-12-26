@@ -1,0 +1,72 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font:
+    400 16px/1.5 Onest,
+    system-ui,
+    sans-serif;
+}
+h1 {
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 630;
+  margin: 0 0 4px;
+}
+h3 {
+  font-size: 16px;
+  font-weight: 630;
+  margin: 24px 0 4px;
+}
+p {
+  margin: 0 0 12px;
+  max-width: 68ch;
+}
+a {
+  color: var(--berry);
+  text-underline-offset: 3px;
+}
+code,
+pre,
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13.5px;
+}
+:focus-visible {
+  outline: 3px solid var(--berry);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+[hidden] {
+  display: none !important;
+}
+.soft {
+  color: var(--soft);
+}
+.small {
+  font-size: 14px;
+}
+.clip {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+.offscreen {
+  position: fixed;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}

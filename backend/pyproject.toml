@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cheesecake-server"
+dynamic = ["version"]
+description = "Cheesecake: a small self-hosted deployment platform"
+requires-python = ">=3.10"
+dependencies = [
+  "cheesecake-cli",
+  "fastapi>=0.115",
+  "pydantic-settings>=2.6",
+  "uvicorn>=0.32",
+]
+
+[project.scripts]
+cheesecake = "cheesecake.cli:main"
+
+[dependency-groups]
+dev = ["httpx2>=2"]
+
+[tool.uv.sources]
+cheesecake-cli = { workspace = true }
+
+[tool.hatch.version]
+path = "src/cheesecake/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cheesecake"]

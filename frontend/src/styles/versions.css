@@ -1,0 +1,198 @@
+/* versions: a layer cake you can read */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 40px;
+  align-items: start;
+}
+.stack {
+  padding-top: 14px;
+}
+.version {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) auto;
+  gap: 18px;
+  width: 100%;
+  height: 56px;
+  min-height: 0;
+  padding: 0 14px 0 0;
+  border: 0;
+  border-radius: 0 var(--r-s) var(--r-s) 0;
+  background: none;
+  text-align: left;
+  font-weight: 400;
+  justify-content: stretch;
+}
+.version:hover .version-text > :first-child {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.version[aria-pressed="true"] {
+  background: linear-gradient(to right, transparent 80px, var(--surface) 80px);
+  box-shadow: inset -4px 0 0 var(--berry);
+}
+.version-text > :first-child {
+  font-weight: 560;
+}
+.version .status {
+  font-size: 14px;
+}
+.layer {
+  width: 160px;
+  height: 56px;
+  position: relative;
+  display: block;
+}
+.layer svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+.layer b {
+  position: absolute;
+  inset: 11px 0 0;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  font-weight: 620;
+  color: #3d2a08;
+}
+.version[aria-pressed="true"] .layer {
+  z-index: 1;
+}
+.layer .wall {
+  fill: var(--custard);
+}
+.layer.alt .wall {
+  fill: var(--cream);
+}
+.layer .lid {
+  fill: var(--cream);
+}
+.layer.live .wall {
+  fill: #4a5ac0;
+}
+.layer.live .lid {
+  fill: #8594e6;
+}
+.layer.live b {
+  color: #fff;
+}
+.layer.expired .wall {
+  fill: #ddd8c8;
+}
+.layer.expired .lid {
+  fill: #ebe7da;
+}
+.layer.expired b {
+  color: #5b5647;
+}
+.layer.failed .wall {
+  fill: var(--bad-wash);
+  stroke: var(--bad);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.layer.failed .lid {
+  fill: var(--ground);
+  stroke: var(--bad);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.layer.failed b {
+  color: var(--bad);
+}
+.layer.base {
+  height: 34px;
+  overflow: visible;
+}
+.layer.base .wall {
+  fill: var(--crust);
+}
+.dish {
+  fill: var(--plate-edge);
+}
+.detail {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  padding: 24px;
+  position: sticky;
+  top: 20px;
+}
+.detail .lead {
+  font-size: 17px;
+  margin: 8px 0 0;
+}
+.detail > .row {
+  margin-top: 18px;
+}
+.files {
+  list-style: none;
+  margin: 4px 0 12px;
+  padding: 0;
+  font:
+    14px/1.7 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.files li::before {
+  display: inline-block;
+  width: 20px;
+  font-weight: 700;
+}
+.files.added li::before {
+  content: "+";
+  color: var(--good);
+}
+.files.removed li::before {
+  content: "\2212";
+  color: var(--bad);
+}
+.files.changed li::before {
+  content: "~";
+  color: var(--warn);
+}
+
+.bake,
+.preview {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  padding: 20px 24px;
+  margin-bottom: 28px;
+}
+.bake.failed {
+  border-color: var(--bad);
+}
+.bake.failed h2 {
+  color: var(--bad);
+}
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--warn-wash);
+  border-color: var(--custard);
+}
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 10px;
+  display: grid;
+  grid-template-columns: 0.5fr 3fr 0.8fr auto;
+  color: var(--soft);
+}
+.steps .done {
+  color: var(--good);
+}
+.steps .now {
+  color: var(--ink);
+  font-weight: 620;
+}

@@ -1,0 +1,169 @@
+/* home: the cake */
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  min-height: 340px;
+  padding-bottom: 20px;
+}
+.band h1 {
+  font-size: 40px;
+  text-wrap: balance;
+}
+.band p {
+  color: var(--band-soft);
+  margin: 12px 0 24px;
+  font-size: 17px;
+}
+.on-band {
+  background: var(--custard);
+  border-color: var(--custard);
+  color: #1b2147;
+}
+.band-cake {
+  border-radius: var(--r-l);
+}
+.band-cake.over {
+  outline: 3px dashed var(--custard);
+  outline-offset: -6px;
+}
+.cake {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.plate {
+  fill: var(--plate);
+}
+.plate-edge {
+  fill: var(--plate-edge);
+}
+.free {
+  fill: none;
+  stroke: var(--band);
+  stroke-opacity: 0.32;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+  stroke-linejoin: round;
+}
+@media (prefers-color-scheme: dark) {
+  .free {
+    stroke: #dfe4f6;
+  }
+}
+.cake .sponge {
+  fill: var(--custard);
+}
+.cake .alt {
+  fill: var(--cream);
+}
+.cake .live {
+  fill: #4a5ac0;
+}
+.cake .crust {
+  fill: var(--crust);
+}
+.cake .icing,
+.cake .top {
+  fill: var(--icing);
+}
+.cake .side-a,
+.cake .side-b {
+  filter: brightness(0.9);
+}
+.cake .icing {
+  filter: brightness(0.88);
+}
+.cake .berry {
+  fill: #3a49a8;
+}
+.cake .shine {
+  fill: #fff;
+  opacity: 0.7;
+}
+.crashing .icing,
+.crashing .top {
+  fill: #e0646c;
+}
+.crashing .berry {
+  fill: #8e1620;
+}
+.stopped .icing,
+.stopped .top,
+.none .icing,
+.none .top {
+  fill: #b9bfd8;
+}
+.stopped .berry,
+.none .berry {
+  fill: #7d84a6;
+}
+.stopped .sponge,
+.none .sponge {
+  fill: #dcd9cf;
+}
+.stopped .live {
+  fill: #9aa1c0;
+}
+.deploying .icing,
+.deploying .top {
+  fill: #ffe39a;
+}
+.deploying .berry {
+  fill: var(--crust);
+}
+.cake-name {
+  fill: var(--on-band);
+  font-size: 17px;
+  font-weight: 560;
+  pointer-events: none;
+}
+.slice-link {
+  cursor: pointer;
+}
+.slice-link:focus-visible {
+  outline: none;
+}
+.lift {
+  transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.slice-link:hover .lift,
+.slice-link:focus-visible .lift {
+  transform: translateY(-16px);
+}
+.slice-link:focus-visible .top {
+  stroke: #fff;
+  stroke-width: 3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cake.fresh .lift {
+    animation: serve 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+  .deploying .lift {
+    animation: rise 1.6s ease-in-out infinite alternate;
+  }
+  .layer.building .wall {
+    animation: glow 1s ease-in-out infinite alternate;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lift {
+    transition: none;
+  }
+}
+@keyframes serve {
+  from {
+    transform: translateY(-46px);
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  to {
+    transform: translateY(-14px);
+  }
+}
+@keyframes glow {
+  to {
+    opacity: 0.55;
+  }
+}

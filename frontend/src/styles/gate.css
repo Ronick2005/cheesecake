@@ -1,0 +1,54 @@
+/* signed-out pages */
+.gate {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+}
+.gate .art {
+  background: var(--band);
+  color: var(--on-band);
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.gate .art .big {
+  width: min(80%, 380px);
+  height: auto;
+  align-self: center;
+}
+/* The large logo is enough here. Small screens show the small one instead. */
+.gate .art .brand .logo {
+  display: none;
+}
+.gate .art p {
+  color: var(--band-soft);
+  margin: 0;
+}
+.gate .form {
+  align-self: center;
+  justify-self: center;
+  width: min(420px, 100%);
+  padding: 40px 24px;
+}
+.gate .form h1 {
+  margin-bottom: 8px;
+}
+.gate .form form {
+  margin: 24px 0;
+}
+.error {
+  color: var(--bad);
+  background: var(--bad-wash);
+  padding: 10px 14px;
+  border-radius: var(--r-s);
+  margin-bottom: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.code {
+  font-size: 32px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  margin: 16px 0;
+}

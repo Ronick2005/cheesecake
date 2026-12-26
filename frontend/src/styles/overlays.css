@@ -1,0 +1,91 @@
+dialog {
+  border: 0;
+  padding: 0;
+  border-radius: var(--r-m);
+  width: min(480px, calc(100vw - 32px));
+  background: var(--surface);
+  color: var(--ink);
+}
+dialog.log-box {
+  width: min(900px, calc(100vw - 32px));
+}
+dialog::backdrop {
+  background: rgb(15 19 41 / 0.6);
+}
+dialog .row {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+dialog.palette {
+  margin-top: 12vh;
+  width: min(560px, calc(100vw - 32px));
+}
+.palette input {
+  width: 100%;
+  font-size: 18px;
+  min-height: 52px;
+}
+.found {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.found li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--r-s);
+  cursor: pointer;
+}
+.found [aria-selected="true"] {
+  background: var(--wash);
+}
+.toasts {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  display: grid;
+  gap: 8px;
+  max-width: min(440px, calc(100vw - 40px));
+  z-index: 9;
+}
+.toast {
+  background: var(--ink);
+  color: var(--surface);
+  padding: 12px 16px;
+  border-radius: var(--r-s);
+  display: flex;
+  gap: 14px;
+  align-items: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 50vh;
+  overflow: auto;
+}
+.toast.bad {
+  background: var(--bad-wash);
+  color: var(--bad);
+  border: 1px solid var(--bad);
+}
+.toast button {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  margin-left: auto;
+  text-decoration: underline;
+  flex: none;
+}
+/* The padding sits inside, so a click on the dialog itself is a click on the backdrop. */
+.dialog-body {
+  padding: 24px;
+}
+.palette .dialog-body {
+  padding: 12px;
+}
+.nothing {
+  padding: 10px 12px;
+  margin: 8px 0 0;
+}

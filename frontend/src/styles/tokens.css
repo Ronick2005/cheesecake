@@ -1,0 +1,64 @@
+/* Onest typeface: Copyright 2021 The Onest Project Authors, SIL Open Font License 1.1 (openfontlicense.org)
+   Tokens and their roles are described in DESIGN.md. Use the names below, never raw values. */
+@font-face {
+  font-family: Onest;
+  src: url("../assets/onest.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --ground: #f1f3f9;
+  --surface: #ffffff;
+  --ink: #1b2147;
+  --soft: #545b80;
+  --line: #d6dbea;
+  --berry: #34439b;
+  --on-berry: #ffffff;
+  --wash: #e5e9f8;
+  --band: #232c6b;
+  --band-deep: #1b2358;
+  --on-band: #ffffff;
+  --band-soft: #c3caef;
+  --band-line: #46509a;
+  --custard: #f3c969;
+  --cream: #fbe6b0;
+  --crust: #a8692b;
+  --icing: #8594e6;
+  --plate: #dfe4f6;
+  --plate-edge: #aab3dc;
+  --good: #1a7247;
+  --warn: #7d5200;
+  --bad: #ae2029;
+  --bad-wash: #fbe9ea;
+  --warn-wash: #fdf3d9;
+  --code: #1b2147;
+  --code-ink: #e4e8fb;
+  --r-s: 6px;
+  --r-m: 10px;
+  --r-l: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #12162c;
+    --surface: #1c2140;
+    --ink: #eceffc;
+    --soft: #a9b1d4;
+    --line: #343b64;
+    --berry: #a3affa;
+    --on-berry: #12162c;
+    --wash: #2a3162;
+    --band: #1c2456;
+    --band-deep: #161c45;
+    --band-soft: #b9c1ec;
+    --band-line: #3c4683;
+    --plate: #3a4480;
+    --plate-edge: #262e61;
+    --good: #74d6a5;
+    --warn: #f3c969;
+    --bad: #ff9da4;
+    --bad-wash: #43222f;
+    --warn-wash: #3a3324;
+    --code: #0c1022;
+  }
+}
