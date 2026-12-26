@@ -1,26 +1,38 @@
-# Push a tag such as v2.0.1 to publish the installer.
+# Publishes the installer by itself whenever main holds a version that has no release yet.
 name: Release
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+concurrency: release
 
 jobs:
-  checks:
-    uses: ./.github/workflows/checks.yml
   release:
-    needs: checks
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
+      - name: Is this version new?
+        id: version
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"$/v\1/p' backend/src/cheesecake/__init__.py)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          gh release view "$version" >/dev/null 2>&1 || echo "new=yes" >> "$GITHUB_OUTPUT"
       - uses: astral-sh/setup-uv@v7
+        if: steps.version.outputs.new
       - uses: actions/setup-node@v7
+        if: steps.version.outputs.new
         with:
           node-version: 24
-      - run: installer/build.sh
-      - run: gh release create "$GITHUB_REF_NAME" dist/cheesecake-install.sh --generate-notes
+      - name: Test, build and publish
+        if: steps.version.outputs.new
         env:
-          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          uv sync --locked --all-packages
+          uv run pytest
+          bash installer/build.sh
+          gh release create "$VERSION" dist/cheesecake-install.sh --target "$GITHUB_SHA" --generate-notes
