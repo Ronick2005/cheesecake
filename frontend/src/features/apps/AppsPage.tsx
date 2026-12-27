@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
 import type { App } from "../../api/client";
 import { appsQuery } from "../../api/queries";
-import { Cake } from "../../cake/Cake";
+import { Shelf } from "../../cake/Shelf";
 import { Ago } from "../../components/Ago";
 import { AppAddress } from "../../components/AppAddress";
 import { Frame } from "../../components/Frame";
@@ -16,7 +16,7 @@ import { useDropTarget } from "../deploy/useDropTarget";
 import { WaysToDeploy } from "../deploy/WaysToDeploy";
 import { headline } from "./headline";
 
-/** Home: the cake, and the same apps as a table. */
+/** Home: the cake in slabs, and the same apps as a table. */
 export function AppsPage() {
   const { canEdit } = useSession();
   const { slug } = useTenant();
@@ -43,27 +43,27 @@ function Hero({ apps }: { apps: App[] }) {
     void navigate("/new");
   });
   const free = Math.max(config.max_apps - apps.length, 0);
-  let room = `${config.max_apps} slices, one for each app you deploy.`;
+  let room = `${config.max_apps} slabs, one for each app you deploy.`;
   if (apps.length && free)
     room = `Room for ${plural(free, "more app", "more apps")} in ${tenant?.name}.`;
   else if (apps.length) room = `${tenant?.name} is full. Delete an app to make room.`;
   return (
-    <section className="hero">
-      <div>
+    <section
+      className={canEdit && drop.isOver ? "stage over" : "stage"}
+      {...(canEdit && drop.handlers)}
+    >
+      <div className="stage-text">
         <h1>{headline(apps)}</h1>
-        <p>{room}</p>
-        {canEdit && free > 0 && (
-          <Link className="button main-action" to="/new">
-            New App
-          </Link>
-        )}
+        <div>
+          <p className="soft">{room}</p>
+          {canEdit && free > 0 && (
+            <Link className="button main-action" to="/new">
+              New App
+            </Link>
+          )}
+        </div>
       </div>
-      <div
-        className={canEdit && drop.isOver ? "hero-cake over" : "hero-cake"}
-        {...(canEdit && drop.handlers)}
-      >
-        <Cake apps={apps} capacity={config.max_apps} isFresh />
-      </div>
+      <Shelf apps={apps} capacity={config.max_apps} />
     </section>
   );
 }

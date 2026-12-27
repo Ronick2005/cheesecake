@@ -1,3 +1,3 @@
 """ch (as in cheesecake): deploy apps to your own server from the terminal."""
 
-__version__ = "2.2.0"
+__version__ = "2.4.0"

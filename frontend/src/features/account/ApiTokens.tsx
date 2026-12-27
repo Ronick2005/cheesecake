@@ -21,10 +21,12 @@ export function ApiTokens({ tokens }: { tokens: Schemas["ApiToken"][] }) {
   const { me } = useSession();
   return (
     <section className="block">
-      <h2>API Tokens</h2>
-      <p className="soft">
-        For scripts and CI. Each token works in one tenant only and never for account settings.
-      </p>
+      <header>
+        <h2>API Tokens</h2>
+        <p className="soft">
+          For scripts and CI. Each token works in one tenant only and never for account settings.
+        </p>
+      </header>
       <Table
         columns={["Token", "Rights", "Tenant", "Last Used", "Ends", ""]}
         empty="No tokens yet."

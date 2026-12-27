@@ -2,14 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 import type { Version } from "../../api/client";
 import { historyQuery } from "../../api/queries";
-import { Layer, LayerBase } from "../../cake/Layer";
+import { Layers } from "../../cake/Layers";
+import { layerOf } from "../../cake/look";
 import { Ago } from "../../components/Ago";
 import { QueryState } from "../../components/QueryState";
 import { Status } from "../../components/Status";
 import { useApp } from "./app-context";
 import { VersionDetail } from "./VersionDetail";
 
-/** The app as a layer cake: every layer is a version that can be opened. */
+/** The app as a slab of cake: every layer is a version that can be opened. */
 export function VersionsTab() {
   const app = useApp();
   const history = useQuery(historyQuery(app));
@@ -42,7 +43,8 @@ function Stack({ versions }: { versions: Version[] }) {
   return (
     <div className="split">
       <div className="stack">
-        {versions.map((version, index) => (
+        <Layers layers={versions.map(layerOf)} />
+        {versions.map((version) => (
           <button
             key={version.id}
             type="button"
@@ -50,7 +52,7 @@ function Stack({ versions }: { versions: Version[] }) {
             aria-pressed={version === chosen}
             onClick={() => choose(version.id)}
           >
-            <Layer version={version} index={index} />
+            <b className="version-id">{version.id}</b>
             <span className="version-text">
               <span className="clip">{version.note || `Version ${version.id}`}</span>
               <span className="small soft">
@@ -60,7 +62,6 @@ function Stack({ versions }: { versions: Version[] }) {
             <Status value={version.status} />
           </button>
         ))}
-        <LayerBase />
       </div>
       <section id="version-detail" className="cell detail" aria-live="polite">
         {chosen && <VersionDetail version={chosen} />}

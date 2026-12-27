@@ -1,28 +1,23 @@
 dialog {
-  width: min(27rem, calc(100vw - 2rem));
+  width: min(28rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   padding: 0;
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--radius-xl);
+  border: 1px solid var(--edge);
   background: var(--raised);
-  color: var(--label);
-  box-shadow: var(--float);
+  color: var(--ink);
 }
 dialog::backdrop {
-  background: var(--backdrop);
+  background: rgb(0 0 0 / 0.72);
 }
 /* The padding sits inside, so a click on the dialog itself is a click on the backdrop. */
 .dialog-body,
 .dialog-body > form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 .dialog-body {
   padding: var(--space-6);
-}
-dialog h2 {
-  font-size: var(--headline);
 }
 /* The choices of a dialog are equally easy to reach. */
 .choices {
@@ -32,36 +27,29 @@ dialog h2 {
   gap: var(--space-2);
   margin-top: var(--space-2);
 }
-.choices button {
+.choices > * {
   min-height: 2.75rem;
 }
 dialog.log-box {
-  width: min(56rem, calc(100vw - 2rem));
+  width: min(60rem, calc(100vw - 2rem));
 }
 .log-box .choices {
   grid-auto-columns: minmax(8rem, max-content);
   justify-content: end;
 }
-/* Search floats like the navigation it belongs to. */
 dialog.palette {
   margin-top: 12vh;
-  width: min(35rem, calc(100vw - 2rem));
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
+  width: min(36rem, calc(100vw - 2rem));
 }
 .palette .dialog-body {
-  padding: var(--space-2);
-  gap: var(--space-2);
+  padding: var(--space-3);
 }
 .palette input {
   width: 100%;
-  min-height: 3rem;
-  padding: 0 var(--space-4);
-  border-color: transparent;
-  border-radius: 1.125rem;
-  background: var(--fill);
+  min-height: 3.25rem;
+  padding: 0 var(--space-6);
   font-size: 1.25rem;
+  letter-spacing: -0.02em;
 }
 .found {
   list-style: none;
@@ -74,45 +62,44 @@ dialog.palette {
   align-items: center;
   gap: var(--space-4);
   min-height: 2.75rem;
-  padding: 0 var(--space-4);
-  border-radius: 1.125rem;
+  padding: 0 var(--space-6);
+  border-radius: var(--round);
   cursor: pointer;
 }
 .found [aria-selected="true"] {
-  background: var(--accent-fill);
-  color: var(--on-accent);
+  background: var(--ink);
+  color: var(--ground);
 }
 .found [aria-selected="true"] .soft {
   color: inherit;
 }
 .nothing {
-  padding: var(--space-2) var(--space-4) var(--space-3);
+  padding: var(--space-2) var(--space-6) var(--space-3);
 }
 
 .toasts {
   position: fixed;
-  right: var(--space-5);
-  bottom: var(--space-5);
+  right: var(--gutter);
+  bottom: var(--gutter);
   z-index: 9;
   display: grid;
   gap: var(--space-2);
-  max-width: min(27rem, calc(100vw - 2rem));
+  max-width: min(28rem, calc(100vw - 2rem));
 }
 .toast {
   display: flex;
   align-items: center;
   gap: var(--space-4);
   max-height: 50vh;
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--radius-l);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6);
+  border: 1px solid var(--edge);
   background: var(--raised);
-  box-shadow: var(--float);
   white-space: pre-wrap;
   overflow: auto;
   overflow-wrap: anywhere;
 }
 .toast.bad {
+  border-color: var(--bad);
   color: var(--bad);
 }
 .toast button {
@@ -120,16 +107,15 @@ dialog.palette {
   flex: none;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 56.24em) {
   .toasts {
-    left: var(--space-4);
-    right: var(--space-4);
-    bottom: calc(5rem + env(safe-area-inset-bottom));
+    left: var(--gutter);
+    bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
     max-width: none;
   }
 }
 /* On a phone, questions come up from the bottom, near the thumb. */
-@media (max-width: 640px) {
+@media (max-width: 40em) {
   dialog:not(.palette) {
     margin-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
   }
@@ -137,12 +123,24 @@ dialog.palette {
 @media (prefers-reduced-motion: no-preference) {
   dialog[open],
   .toast {
-    animation: arrive 0.35s var(--ease);
+    animation: arrive 0.3s;
   }
 }
+/* 18 frames in 0.3 seconds. The three parts slow it down towards the end. */
 @keyframes arrive {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(0.75rem);
+    transform: translateY(1rem);
+    animation-timing-function: steps(6);
+  }
+  33.333% {
+    opacity: 0.75;
+    transform: translateY(0.25rem);
+    animation-timing-function: steps(6);
+  }
+  66.667% {
+    opacity: 0.96;
+    transform: translateY(0.0625rem);
+    animation-timing-function: steps(6);
   }
 }

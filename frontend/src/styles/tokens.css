@@ -1,134 +1,77 @@
-/* Names follow Apple's semantic colors: page and cell are the grouped backgrounds, label and
-   label-2 the text on them. docs/design.md explains the roles. Use the names, never raw values.
-   Sizes are in rem, so the whole dashboard follows the text size people set in their browser. */
+/* Flat: a black page, white type, thin lines, and color only in the cake. docs/design.md explains
+   the choices. Use the names, never raw values. Sizes are in rem, so the whole dashboard follows
+   the text size people set in their browser. */
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 
-  --page: #f2f2f7;
-  --cell: #ffffff;
-  --raised: #ffffff;
-  --label: #1c1c1e;
-  --label-2: #5c5c63;
-  --separator: rgb(60 60 67 / 0.18);
-  --fill: rgb(120 120 128 / 0.14);
-  --fill-hover: rgb(120 120 128 / 0.22);
-  --segment: #ffffff;
-  --edge: rgb(60 60 67 / 0.56);
-  --glass: rgb(255 255 255 / 0.84);
-  --glass-edge: rgb(60 60 67 / 0.14);
-  --backdrop: rgb(0 0 0 / 0.28);
-  --float: 0 12px 40px rgb(0 0 0 / 0.16), 0 1px 3px rgb(0 0 0 / 0.08);
+  --ground: #000000;
+  --raised: #121212;
+  --ink: #f5f5f2;
+  --soft: #a3a39e;
+  --line: #2b2b29;
+  --edge: #7a7a76;
+  --outline: #454542;
+  --hover: #242423;
 
-  /* One accent: what can be pressed, and what is selected. */
-  --accent-fill: #3a4bc0;
-  --accent-text: #3546b8;
-  --on-accent: #ffffff;
-
-  --switch-on: #248a3d;
-  --switch-off: #8a8a90;
-
-  /* Status. Always with a word and a shape. */
-  --good: #17692f;
-  --warn: #7d5200;
-  --bad: #b3202a;
-  --warn-wash: rgb(255 189 46 / 0.2);
-  --bad-wash: rgb(255 59 48 / 0.1);
-
-  /* The cake. The only place with more than one color. */
+  /* The cake. Custard is also the one accent: focus, and what is hovered to be pressed. */
   --custard: #ffd166;
-  --on-custard: #14213d;
-  --cream: #ffe9b3;
-  --crust: #a8692b;
-  --icing: #8594e6;
-  --plate: #e6e9f6;
-  --plate-edge: #c3c9e4;
+  --cream: #fff1cc;
+  --berry: #4a5df0;
+  --crust: #b5733a;
+  /* The same, on the side that is turned away from us. */
+  --custard-side: #f0b22e;
+  --cream-side: #ffdf8f;
+  --berry-side: #3343c9;
+  --crust-side: #8a5426;
+  --on-custard: #000000;
+
+  /* Only for what needs attention. What is fine stays white. */
+  --warn: #ffd166;
+  --bad: #ff8a80;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
-  --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
-  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --gutter: clamp(1rem, 2.5vw, 2rem);
+  /* On very wide windows the content stays 112rem wide, in the middle. */
+  --side: max(var(--gutter), (100vw - 112rem) / 2);
 
-  /* Rounder outside than inside, so corners stay parallel. */
-  --radius-s: 0.5rem;
-  --radius-m: 0.75rem;
-  --radius-l: 1.25rem;
-  --radius-xl: 1.625rem;
-  --capsule: 100rem;
+  /* Round can be pressed or typed in. Everything else has straight corners. */
+  --round: 100rem;
+  --radius: 1.375rem;
 
-  --large-title: min(2.125rem, 13vw);
-  --title-1: 1.75rem;
-  --title-2: 1.375rem;
-  --headline: 1.0625rem;
-  --body: 1.0625rem;
-  --footnote: 0.8125rem;
-  --caption: 0.6875rem;
+  --display: clamp(2.5rem, 7.2vw, 6rem);
+  --title: clamp(2.25rem, 5vw, 4rem);
+  --heading: 1.5rem;
+  --body: 1rem;
+  --small: 0.8125rem;
   --control: 2.75rem;
   --control-small: 2.75rem;
 
-  --font: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font: "Instrument Sans", system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* steps() is the number of frames: 60 a second at most, however fast the screen is. */
+  --quick: 0.15s steps(9);
+  --calm: 0.2s steps(12);
 }
-/* Room for a sidebar: denser, as on a Mac. Fingers still get 44 points, whatever the width. */
-@media (min-width: 900px) {
+@media (min-width: 56.25em) and (pointer: fine) {
   :root {
     --body: 0.9375rem;
-    --headline: 1.0625rem;
-  }
-}
-@media (min-width: 900px) and (pointer: fine) {
-  :root {
-    --control: 2.125rem;
-    --control-small: 1.75rem;
-  }
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #000000;
-    --cell: #1c1c1e;
-    --raised: #2c2c2e;
-    --label: #f5f5f7;
-    --label-2: #aeaeb5;
-    --separator: rgb(120 120 128 / 0.36);
-    --fill: rgb(120 120 128 / 0.26);
-    --fill-hover: rgb(120 120 128 / 0.38);
-    --segment: #636366;
-    --edge: rgb(174 174 181 / 0.6);
-    --glass: rgb(36 36 38 / 0.84);
-    --glass-edge: rgb(255 255 255 / 0.12);
-    --backdrop: rgb(0 0 0 / 0.55);
-    --float: 0 12px 40px rgb(0 0 0 / 0.5);
-    --accent-fill: #4d5cd6;
-    --accent-text: #a9b3ff;
-    --switch-off: #7c7c82;
-    --good: #5fd98a;
-    --warn: #ffcf6b;
-    --bad: #ffa19b;
-    --warn-wash: rgb(255 189 46 / 0.16);
-    --bad-wash: rgb(255 69 58 / 0.18);
-    --plate: #3a3c4d;
-    --plate-edge: #26283a;
+    --control: 2.5rem;
+    --control-small: 2rem;
   }
 }
 @media (prefers-contrast: more) {
   :root {
-    --label-2: #3a3a40;
-    --separator: rgb(60 60 67 / 0.6);
-    --glass: var(--cell);
-  }
-}
-@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
-  :root {
-    --label-2: #d6d6dc;
-    --separator: rgb(235 235 245 / 0.5);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  :root {
-    --glass: var(--cell);
+    --soft: #d2d2cd;
+    --line: #7a7a76;
+    --edge: #d2d2cd;
   }
 }

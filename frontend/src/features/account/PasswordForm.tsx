@@ -18,12 +18,14 @@ export function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
   const title = hasPassword ? "Change Password" : "Set a Password";
   return (
     <section className="block">
-      <h2>{title}</h2>
-      <p className="soft">
-        {hasPassword
-          ? "This signs you out everywhere else and deletes your API tokens."
-          : "You sign in with a connected account. A password is a second way in."}
-      </p>
+      <header>
+        <h2>{title}</h2>
+        <p className="soft">
+          {hasPassword
+            ? "This signs you out everywhere else and deletes your API tokens."
+            : "You sign in with a connected account. A password is a second way in."}
+        </p>
+      </header>
       <ActionForm className="cell" action={change} submit={title} busy="Saving…">
         {hasPassword && (
           <Field label="Current Password">

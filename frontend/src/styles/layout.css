@@ -1,7 +1,7 @@
 form:not(.row) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
+  gap: var(--space-6);
 }
 .row {
   display: flex;
@@ -12,54 +12,70 @@ form:not(.row) {
 .head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: end;
   justify-content: space-between;
-  gap: var(--space-4) var(--space-6);
-  margin-bottom: var(--space-6);
+  gap: var(--space-6);
+  margin-bottom: var(--space-12);
 }
 .head > :first-child {
   min-width: 0;
 }
-.head p {
-  margin-top: var(--space-1);
-}
 .title {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
 }
 
-/* A section: a heading, a line about it, and its content in a cell. */
+/* A section: a line, a heading on the left, and its content on the right. */
 .block {
-  max-width: 47.5rem;
-  margin-bottom: var(--space-10);
+  margin-top: var(--space-16);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
 }
-.block.wide {
-  max-width: none;
+.head + .block {
+  margin-top: 0;
 }
-.block > h2 {
-  padding-inline: var(--space-5);
-}
-.block > h2 + p {
-  padding-inline: var(--space-5);
-  margin-top: var(--space-1);
-}
-.block > :is(.cell, .sheet, form, .notice, .error) {
+.block > header > p {
+  max-width: 34ch;
   margin-top: var(--space-3);
 }
+.block > * + * {
+  margin-top: var(--space-6);
+}
+.block.wide {
+  padding-top: 0;
+  border: 0;
+}
+.block.wide > h2 + p {
+  margin-top: var(--space-2);
+}
+@container (min-width: 60rem) {
+  .block:has(> header) {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    grid-auto-flow: dense;
+    column-gap: var(--space-12);
+  }
+  .block > header {
+    grid-column: 1;
+    /* Next to however many parts the content has. */
+    grid-row: 1 / span 12;
+  }
+  .block > header ~ * {
+    grid-column: 2;
+  }
+  .block > header + * {
+    margin-top: 0;
+  }
+}
 
-/* Content sits in cells on the page, never on glass and without a shadow. */
+/* Groups are held together by space, not by boxes. */
 .cell {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
-  padding: var(--space-5);
-  border-radius: var(--radius-l);
-  background: var(--cell);
+  gap: var(--space-6);
 }
-
-/* Controls next to each other. */
 .cell.row {
   display: flex;
   gap: var(--space-3);
@@ -72,7 +88,7 @@ form:not(.row) {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
-  min-height: max(1.9375rem, var(--control));
+  min-height: var(--control);
 }
 .setting > :first-child {
   flex: 1 1 14rem;
@@ -90,36 +106,32 @@ label.setting > :first-child {
 
 .notice,
 .error {
-  border-radius: var(--radius-m);
-  padding: var(--space-3) var(--space-4);
   max-width: none;
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--custard);
   overflow-wrap: anywhere;
-}
-.notice {
-  background: var(--warn-wash);
 }
 .notice ol {
   margin: var(--space-3) 0 0;
-  padding-left: var(--space-5);
+  padding-left: var(--space-6);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 .error {
-  background: var(--bad-wash);
+  border-color: var(--bad);
   color: var(--bad);
   white-space: pre-wrap;
 }
 .main > :is(.notice, .error) {
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-8);
 }
 
 pre {
   margin: 0;
   padding: var(--space-4);
-  border-radius: var(--radius-m);
-  background: var(--fill);
-  line-height: 1.55;
+  border: 1px solid var(--line);
+  line-height: 1.6;
   overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -138,19 +150,15 @@ pre.short {
 }
 .snippet .icon-only {
   position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
+  top: var(--space-1);
+  right: var(--space-1);
 }
 .fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: var(--space-4);
+  gap: var(--space-6);
   align-items: start;
-}
-.after {
-  margin-top: var(--space-3);
 }
 .serious {
   color: var(--warn);
-  font-weight: 500;
 }

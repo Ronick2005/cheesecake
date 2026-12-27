@@ -29,18 +29,22 @@ export function AccountPage() {
             <Sessions sessions={data.sessions} />
             <ApiTokens tokens={data.tokens} />
             <section className="block">
-              <h2>Security Log</h2>
-              <p className="soft">
-                If you see something that was not you, change your password. That signs out everyone
-                else.
-              </p>
+              <header>
+                <h2>Security Log</h2>
+                <p className="soft">
+                  If you see something that was not you, change your password. That signs out
+                  everyone else.
+                </p>
+              </header>
               <SecurityLog events={data.events} empty="Nothing yet." />
             </section>
           </>
         )}
       </QueryState>
       <section className="block">
-        <h2>Use It from Your Terminal</h2>
+        <header>
+          <h2>Use It from Your Terminal</h2>
+        </header>
         <div className="cell">
           <InstallSteps />
         </div>

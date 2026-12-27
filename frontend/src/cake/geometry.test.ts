@@ -1,13 +1,6 @@
 import { expect, it } from "vitest";
-import { HEIGHT, layOut, stripes } from "./geometry";
-
-it("puts the first apps in front, next to each other", () => {
-  const slots = layOut(["a", "b", "c"], 10);
-  expect(slots).toHaveLength(10);
-  const middles = slots.slice(0, 3).map((slot) => slot.middle);
-  expect(middles[0]).toBeCloseTo(Math.PI / 2);
-  expect((middles[1] ?? 0) + (middles[2] ?? 0)).toBeCloseTo(Math.PI);
-});
+import { columns, HEIGHT, layerOutline, stripes } from "./geometry";
+import { layerOf, slabOf } from "./look";
 
 it("shows kept versions newest first, without failed ones", () => {
   const recent = [
@@ -15,7 +8,35 @@ it("shows kept versions newest first, without failed ones", () => {
     { id: 2, status: "failed" },
     { id: 3, status: "live" },
   ];
-  const layers = stripes(recent);
-  expect(layers.map((l) => l.className)).toEqual(["icing", "sponge live", "sponge alt", "crust"]);
-  expect(layers.at(-1)?.bottom).toBe(HEIGHT);
+  const layers = stripes(slabOf({ recent, status: "running" }));
+  expect(layers.map((l) => l.className)).toEqual(["live", "cream", "crust"]);
+  const last = layers.at(-1);
+  expect((last?.top ?? 0) + (last?.height ?? 0)).toBe(HEIGHT);
+});
+
+it("shows in the slab how the app is", () => {
+  const recent = [
+    { id: 1, status: "ok" },
+    { id: 2, status: "live" },
+  ];
+  expect(slabOf({ recent, status: "stopped" }).layers).toEqual(["old", "old"]);
+  expect(slabOf({ recent, status: "crashing" }).layers).toEqual(["bad", "cream"]);
+  expect(slabOf({ recent, status: "deploying" }).isBusy).toBe(true);
+  expect(slabOf({ recent: [], status: "deploying" }).layers).toEqual(["old"]);
+  expect(layerOf({ status: "failed" }, 0)).toBe("ghost");
+});
+
+it("fills up with free places, but never invents more than there are", () => {
+  expect(columns(["a", "b"], 10)).toHaveLength(10);
+  expect(columns(["a", "b"], 3)).toHaveLength(3);
+  expect(columns(["a"], 50)).toHaveLength(12);
+  expect(columns(Array(20).fill("a"), 20)).toHaveLength(20);
+  expect(columns(["a", "b"], 2)).toEqual(["a", "b"]);
+});
+
+it("draws layers that meet, straight in front and closer together at the back", () => {
+  const ends = (d: string) => d.match(/-?[\d.]+/g)?.map(Number) ?? [];
+  const [, farTop = 0, , top] = ends(layerOutline(0, 4));
+  expect(top).toBe(1);
+  expect(farTop).toBeGreaterThan(1);
 });

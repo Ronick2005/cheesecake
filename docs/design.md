@@ -1,69 +1,89 @@
 # Cheesecake design
 
-The dashboard is one picture repeated at two scales. A tenant is a cake: every app is a slice, every
-free slice is room for one more. An app is a stack of layers: every version is a layer you can open,
-preview or go back to. The cake is the only thing with more than one color. Everything around it
-follows Apple's Human Interface Guidelines, as far as they apply to a website: familiar navigation,
-quiet grouped lists, clear type, and light and dark from the system.
+A black page, white type, thin lines, and one object with color: the cake. Every app is a slab that
+stands next to the others, glossy, with drops of glaze and a shadow on its neighbor, like in a photo.
+Every layer in a slab is a version of that app, the blue one is live, and
+the crust is at the bottom. An app's own page shows the same slab from closer by, with a version per
+layer.
 
 The values are in `frontend/src/styles/tokens.css`. Use the names, never raw values.
 
-## Structure
-- From 900 pixels wide, navigation is a floating sidebar. Below that it is a bar at the top for the
-  tenant, search and account, and a tab bar at the bottom.
-- Content sits in cells on a grouped background. A section is a heading, a line about it, and a cell.
-- Tables become cards where they do not fit. That depends on the room they have, not on the screen.
-- Glass is for what floats: the sidebar, the bars and search. Never for cells, rows or content.
-- A segmented control switches between two to five views. A switch is for something that is on or off
-  and changes at once. A checkbox is for choosing several from a list.
-- One filled button per group, for what most people came to do. Destructive ones are red and ask first.
+## Principles
+- **Color has a job.** It belongs to the cake. Outside it, custard marks focus, a switch that is on and
+  what needs a look. Red means something failed. Whatever is fine stays white.
+- **Round can be pressed.** Buttons, fields, tabs and switches are capsules. Everything else has
+  straight corners.
+- **The page is flat, the cake is real.** Sections start with a line. There are no cards, shadows,
+  blurs or gradients, except on the cake: it has light, gloss and shadows.
+- **One white button per group,** for what most people came to do.
+- There is one look, dark, for everyone.
 
 ## Color
-| Token | Light | Dark | Role |
-|---|---|---|---|
-| page / cell / raised | #f2f2f7 / #ffffff / #ffffff | #000000 / #1c1c1e / #2c2c2e | background / content / dialogs |
-| label / label-2 | #1c1c1e / #5c5c63 | #f5f5f7 / #aeaeb5 | text / secondary text |
-| accent-fill / accent-text | #3a4bc0 / #3546b8 | #4d5cd6 / #a9b3ff | what can be pressed or is selected |
-| good, warn, bad | #17692f, #7d5200, #b3202a | #5fd98a, #ffcf6b, #ffa19b | status, always with a word and a shape |
-| custard, cream, crust, icing | #ffd166, #ffe9b3, #a8692b, #8594e6 | same | the cake only |
+| Token | Value | For |
+|---|---|---|
+| ground / raised | #000000 / #121212 | the page / dialogs and messages |
+| ink / soft | #f5f5f2 / #a3a39e | text / secondary text |
+| line / edge | #2b2b29 / #7a7a76 | between things / around controls |
+| custard, cream, berry, crust | #ffd166, #fff1cc, #4a5df0, #b5733a | the cake |
+| ...-side | #f0b22e, #ffdf8f, #3343c9, #8a5426 | the sides of a flat slab, without a graphics card |
+| warn / bad | #ffd166 / #ff8a80 | needs a look / failed, always with a word and a shape |
 
-All text has a contrast of at least 4.5 to 1 in both. More contrast and less transparency, when
-someone asks their system for it, are handled at the end of the tokens.
+Text has a contrast of at least 5 to 1, outlines of controls at least 4 to 1. More contrast is there
+for people who ask their system for it.
 
 ## Type
-The system font: San Francisco on Apple devices, and what each other system uses for itself. No font
-files. Sizes are in rem, so they follow the text size set in the browser.
+Instrument Sans, one family for everything. The file is in `frontend/src/assets` with its license, so
+nothing is loaded from other websites.
 
-| Name | Size | Weight | For |
+| Name | Size | Weight, spacing | For |
 |---|---|---|---|
-| Large title | 34 | 700 | the title of a page |
-| Title 1 | 28 | 700 | signing in |
-| Title 2 | 22 | 700 | sections |
-| Headline | 17 | 600 | groups inside a cell, dialogs |
-| Body | 17 on phones, 15 with a sidebar | 400 | everything else |
-| Footnote | 13 | 400 | details, column names, code |
-| Caption | 11 | 500 | the tab bar |
+| Display | 40 to 96, with the window | 500, -0.055em | home, the share of checks answered |
+| Title | 36 to 64 | 500, -0.045em | the title of a page |
+| Heading | 24 | 500, -0.025em | sections and dialogs |
+| Body | 16, or 15 with a mouse | 400 | everything else |
+| Small | 13 | 400 | details, column names, code |
 
-## Spacing and shape
-Steps of 4: 4, 8, 12, 16, 20, 24, 32, 40. Cells have 20 inside, pages 16 on phones and 32 otherwise.
-Radius 12 for fields, 20 for cells, 26 for what floats, and capsules for buttons. Only what floats
-has a shadow. Controls are 44 high for fingers and 34 for a pointer, 28 inside tables.
+## Spacing
+4, 8, 12, 16, 24, 32, 48, 64, 96. Inside a group 8 to 16, between groups 24, between sections 64. The
+page has 16 at the sides on phones, growing to 32. From 60rem on, sections have their heading on the
+left and their content on the right. Controls are 44 high for fingers and 40 for a mouse.
+
+## The cake
+`frontend/src/cake` draws it with three.js, which is only loaded on pages with cake.
+
+- `look.ts` says what a slab is made of: blue glaze is live, red glaze crashes, grey is stopped, red
+  glass is a version that failed, clear glass is a free place.
+- `scene/materials.ts` has the glaze, the cake, the biscuit and the photo studio that they mirror.
+  Reflections depend on the position in that room, so they glide along when the view moves.
+- One pixel in the page is one unit in the scene. Names, links and the keyboard belong to the page, the
+  canvas is only the picture behind them.
+- On a slow device the picture gets fewer pixels. Without a graphics card, or when it is still too slow,
+  the stylesheet shows flat slabs instead.
+
+## Navigation
+In the middle of the bar at the top. Below 56rem it is behind the menu button, as a list that fills the screen.
+
+## Motion
+Nothing moves faster than 60 frames a second, and nothing moves by itself for long.
+
+- `lib/motion.ts` draws at most 60 times a second, also on a 120 Hz screen, and stops completely when
+  it has arrived.
+- In CSS, use `--quick`, `--calm` or `steps(n)` with no more than 60 steps per second. Never `ease`.
+- On the shelf, our point of view glides in once, and then follows the pointer. A slab comes forward
+  when it is pointed at or focused.
+- People who ask for reduced motion get none of this.
 
 ## Logo
 The files are in `brand/`. Use them as they are.
 
 | File | Where |
 |---|---|
+| `ch-logo-on-dark.svg` | the dashboard, and other dark backgrounds |
 | `ch-logo.svg` | light backgrounds |
-| `ch-logo-on-dark.svg` | dark backgrounds |
 | `ch-app-icon.svg` | browser tabs and home screens |
 | `ch-logo-one-colour.svg` | print, stamps and anything with a single ink |
 
 It appears once per page. Icons come from Lucide, always next to a word or with a label.
-
-## Motion
-Slices settle once when the page opens, lift on hover or focus, and rise while deploying. Dialogs and
-messages arrive in 0.35 seconds. All of it is off when someone asks for reduced motion.
 
 ## Words
 Buttons, headings and labels use title case: "Make It Live", "Go Back to This", "Open as Preview".

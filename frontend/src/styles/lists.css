@@ -1,48 +1,45 @@
-/* Lists are cells with inset separators. Where a table does not fit, every row becomes a card. */
+/* Lists are rows between lines. Where a table does not fit, every row becomes a small group. */
 .sheet {
-  padding: 0 var(--space-5);
-  border-radius: var(--radius-l);
-  background: var(--cell);
   overflow-x: auto;
 }
 table {
-  border-collapse: collapse;
   width: 100%;
+  border-collapse: collapse;
 }
 th {
-  padding: var(--space-3) var(--space-4) var(--space-2) 0;
+  padding: 0 var(--space-6) var(--space-3) 0;
+  color: var(--soft);
+  font-size: var(--small);
+  font-weight: 400;
   text-align: left;
-  font-size: var(--footnote);
-  font-weight: 500;
-  color: var(--label-2);
   white-space: nowrap;
 }
 td {
-  padding: var(--space-3) var(--space-4) var(--space-3) 0;
-  border-top: 1px solid var(--separator);
+  padding: var(--space-4) var(--space-6) var(--space-4) 0;
+  border-top: 1px solid var(--line);
   vertical-align: middle;
 }
 :is(th, td):last-child {
   padding-right: 0;
 }
 td .clip {
-  max-width: 16rem;
+  max-width: 18rem;
 }
 td .name {
-  color: var(--label);
   font-weight: 600;
+  text-decoration: none;
 }
 /* The whole row opens it. Other things to press in the row lie above that. */
 tr:has(.name) {
   position: relative;
 }
+td .name:hover {
+  text-decoration: underline;
+}
 td .name::after {
   content: "";
   position: absolute;
   inset: 0;
-}
-td .name:hover {
-  color: var(--accent-text);
 }
 td :is(a:not(.name), button, select) {
   position: relative;
@@ -56,6 +53,7 @@ td a:not(.name) {
 td button.link {
   display: inline-block;
   min-width: 2.75rem;
+  font-weight: 600;
   text-align: left;
 }
 @media (pointer: coarse) {
@@ -74,21 +72,21 @@ td.end .row {
 }
 td.end button {
   min-height: var(--control-small);
-  padding: 0 var(--space-3);
-  font-size: var(--footnote);
-}
-.nothing-yet {
-  padding: var(--space-4) 0;
+  padding: 0 0.875rem;
+  font-size: var(--small);
 }
 
 .log {
   display: grid;
   grid-template-columns: 8rem minmax(0, 1fr);
-  gap: 0 var(--space-4);
-  padding: var(--space-3) 0;
+  gap: 0 var(--space-6);
+  padding: var(--space-4) 0;
 }
 .log + .log {
-  border-top: 1px solid var(--separator);
+  border-top: 1px solid var(--line);
+}
+.log:first-child {
+  padding-top: 0;
 }
 
 /* Names and values, one per line. */
@@ -99,57 +97,57 @@ td.end button {
   display: flex;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-2) 0;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
 }
-.facts > div + div {
-  border-top: 1px solid var(--separator);
+.facts dt {
+  color: var(--soft);
 }
 .facts dd {
   margin: 0;
-  color: var(--label-2);
   text-align: right;
   overflow-wrap: anywhere;
 }
 
-/* Status: a word and a shape. */
+/* Status: a word and a shape. Color only when something needs attention. */
 .status {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: var(--space-2);
+  color: var(--soft);
+  letter-spacing: 0;
   white-space: nowrap;
-  font-weight: 500;
-  color: var(--label-2);
 }
 .status::before {
   content: "";
-  width: 0.5625rem;
-  height: 0.5625rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
   border-radius: 50%;
   background: currentColor;
-  flex: none;
 }
-.status.good {
-  color: var(--good);
+.status.good::before {
+  background: var(--ink);
 }
 .status.bad {
   color: var(--bad);
 }
 .status.bad::before {
-  border-radius: 2px;
+  border-radius: 0;
 }
 .status.warn {
   color: var(--warn);
 }
 .status.warn::before {
-  border-radius: 1px;
+  border-radius: 0;
   transform: rotate(45deg) scale(0.85);
 }
 .status.off::before {
   background: none;
-  border: 2px solid currentColor;
+  border: 1.5px solid currentColor;
 }
 
-@container (max-width: 44rem) {
+@container (max-width: 54rem) {
   .cards thead {
     display: none;
   }
@@ -158,10 +156,8 @@ td.end button {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--space-1) var(--space-3);
-    padding: var(--space-3) 0;
-  }
-  .cards tr + tr {
-    border-top: 1px solid var(--separator);
+    padding: var(--space-4) 0;
+    border-top: 1px solid var(--line);
   }
   .cards td {
     min-width: 0;
@@ -185,7 +181,7 @@ td.end button {
   }
   .cards td.end {
     grid-column: 1 / -1;
-    margin-top: var(--space-1);
+    margin-top: var(--space-2);
     text-align: left;
     white-space: normal;
   }

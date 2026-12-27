@@ -20,12 +20,14 @@ export function SettingsTab() {
   return (
     <>
       <section className="block">
-        <h2>Environment Variables</h2>
-        <p className="soft">
-          Passwords, keys and options your app reads when it starts. Saving restarts the app. Names
-          that start with NEXT_PUBLIC_, VITE_, REACT_APP_ or PUBLIC_ are built into the pages, so
-          deploy again after changing those.
-        </p>
+        <header>
+          <h2>Environment Variables</h2>
+          <p className="soft">
+            Passwords, keys and options your app reads when it starts. Saving restarts the app.
+            Names that start with NEXT_PUBLIC_, VITE_, REACT_APP_ or PUBLIC_ are built into the
+            pages, so deploy again after changing those.
+          </p>
+        </header>
         <QueryState query={env}>
           {(data) => <EnvEditor key={env.dataUpdatedAt} app={app.name} env={data} />}
         </QueryState>
@@ -59,7 +61,9 @@ function PublicAddress({ app, canEdit }: SectionProps) {
   );
   return (
     <section className="block">
-      <h2>Public Address</h2>
+      <header>
+        <h2>Public Address</h2>
+      </header>
       <div className="cell">
         {canEdit ? (
           <Switch label="Open to the Internet" about={about} isOn={app.public} onChange={change} />
@@ -83,10 +87,12 @@ function ContainerPort({ app, canEdit }: SectionProps) {
   };
   return (
     <section className="block">
-      <h2>Container Port</h2>
-      <p className="soft">
-        The port your app listens on inside its container. The app's address does not change.
-      </p>
+      <header>
+        <h2>Container Port</h2>
+        <p className="soft">
+          The port your app listens on inside its container. The app's address does not change.
+        </p>
+      </header>
       <form
         className="cell row setting"
         onSubmit={(event) => {
@@ -126,10 +132,12 @@ function DeleteApp({ name }: { name: string }) {
   };
   return (
     <section className="block">
-      <h2>Delete App</h2>
-      <p className="soft">
-        Removes the app, every version and everything it stored in /data. This cannot be undone.
-      </p>
+      <header>
+        <h2>Delete App</h2>
+        <p className="soft">
+          Removes the app, every version and everything it stored in /data. This cannot be undone.
+        </p>
+      </header>
       <div className="cell row">
         <ConfirmButton
           className="danger"

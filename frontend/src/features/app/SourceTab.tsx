@@ -24,7 +24,9 @@ export function SourceTab() {
   return (
     <>
       <section className="block">
-        <h2>GitHub</h2>
+        <header>
+          <h2>GitHub</h2>
+        </header>
         {app.source ? (
           <Connected app={app} source={app.source} canEdit={canEdit} />
         ) : canEdit ? (
@@ -42,7 +44,9 @@ export function SourceTab() {
         )}
       </section>
       <section className="block">
-        <h2>Dockerfile</h2>
+        <header>
+          <h2>Dockerfile</h2>
+        </header>
         <QueryState query={dockerfile}>
           {(data) => (
             <DockerfileEditor

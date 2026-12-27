@@ -1,169 +1,152 @@
-/* Navigation floats above the content: a sidebar where there is room, otherwise a bar at the top
-   and a tab bar at the bottom. The glass is a layer of its own, because an element with a
-   backdrop filter would hold on to the fixed tab bar inside it. */
+/* A bar at the top: where you are, where you can go, and your tools. On small screens the places
+   are behind a menu button. */
 .bar {
+  position: sticky;
+  top: 0;
   z-index: 5;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--side) var(--space-4);
+  background: var(--ground);
 }
-.bar::before,
-.nav::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-}
-.brand {
-  min-height: var(--control);
+.where,
+.tools {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--label);
-  font-size: var(--headline);
-  font-weight: 700;
+  min-width: 0;
 }
-.brand:hover {
-  text-decoration: none;
+.tools {
+  justify-content: end;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  flex: none;
+  min-width: var(--control);
+  min-height: var(--control);
 }
 .brand .logo {
   display: block;
   width: auto;
-  height: 1.75rem;
+  height: 1.875rem;
 }
-.nav a,
-.who {
+.where select {
+  min-width: 0;
+  field-sizing: content;
+  border-color: transparent;
+  font-weight: 500;
+}
+.where select:hover {
+  border-color: var(--edge);
+}
+.nav {
+  display: flex;
+  border: 1px solid var(--edge);
+  border-radius: var(--round);
+  background: var(--ground);
+}
+.nav a {
+  position: relative;
   display: flex;
   align-items: center;
-  color: var(--label);
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: calc(var(--control) - 2px);
+  padding: 0 1.125rem;
+  border-radius: var(--round);
   font-weight: 500;
-  border-radius: var(--radius-m);
-}
-.nav a:hover,
-.who:hover {
-  background: var(--fill);
   text-decoration: none;
+  transition:
+    background-color var(--quick),
+    color var(--quick);
 }
-.nav a[aria-current],
-.who[aria-current] {
-  background: var(--fill);
-  color: var(--accent-text);
-  font-weight: 600;
+/* Reaches to the edge of the outline. */
+.nav a::after {
+  content: "";
+  position: absolute;
+  inset: -1px 0;
+}
+.nav a:hover {
+  background: var(--hover);
+}
+.nav a[aria-current] {
+  background: var(--ink);
+  color: var(--ground);
+}
+.nav .icon {
+  display: none;
 }
 .count {
   min-width: 1.25rem;
   padding: 0 0.375rem;
-  border-radius: var(--capsule);
-  background: var(--accent-fill);
-  color: var(--on-accent);
-  font-size: var(--footnote);
+  border-radius: var(--round);
+  background: var(--custard);
+  color: var(--on-custard);
+  font-size: var(--small);
   line-height: 1.25rem;
   text-align: center;
+}
+.round {
+  width: var(--control);
+  padding: 0;
+  flex: none;
+}
+.menu {
+  display: none;
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 14rem;
+  min-height: var(--control);
+  padding: 0 1.125rem 0 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--round);
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color var(--quick);
+}
+.who:hover {
+  border-color: var(--ink);
+}
+.who[aria-current] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
 }
 .main {
   /* Layouts inside follow the room they have, not the size of the screen. */
   container-type: inline-size;
+  padding: var(--space-8) var(--side) var(--space-24);
 }
 
-@media (min-width: 900px) {
-  .frame {
-    padding-left: 16.5rem;
-  }
+@media (max-width: 56.24em) {
   .bar {
-    position: fixed;
-    inset: var(--space-2) auto var(--space-2) var(--space-2);
-    width: 15.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-3);
-    border-radius: var(--radius-xl);
-    border: 1px solid var(--glass-edge);
-    box-shadow: var(--float);
-    overflow-y: auto;
-  }
-  .brand {
-    padding: var(--space-1) var(--space-2) var(--space-2);
-  }
-  .find {
-    justify-content: flex-start;
-    padding-inline: var(--space-3);
-    color: var(--label-2);
-    font-weight: 400;
-  }
-  .bar select {
-    width: 100%;
-    border-color: transparent;
-    background-color: var(--fill);
-    font-weight: 500;
-  }
-  .find kbd {
-    margin-left: auto;
-    font: inherit;
-    font-size: var(--footnote);
-  }
-  .nav {
-    display: grid;
-    gap: 2px;
-    margin: var(--space-2) 0 auto;
-  }
-  .nav::before {
-    content: none;
-  }
-  .nav a,
-  .who {
-    gap: var(--space-3);
-    min-height: max(2.25rem, var(--control));
-    padding: 0 var(--space-3);
-  }
-  .nav .icon,
-  .who .icon {
-    color: var(--accent-text);
-  }
-  .nav .count {
-    margin-left: auto;
-  }
-  .main {
-    max-width: 73rem;
-    margin: 0 auto;
-    padding: var(--space-8) var(--space-8) var(--space-10);
-  }
-}
-
-@media (max-width: 899px) {
-  .bar {
-    position: sticky;
-    top: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: calc(var(--space-1) + env(safe-area-inset-top)) var(--space-4) var(--space-1);
-    border-bottom: 1px solid var(--glass-edge);
-  }
-  .bar select {
-    flex: 0 1 auto;
-    min-width: 0;
-    margin-right: auto;
-    padding: 0 28px 0 min(var(--space-3), 12px);
-    font-size: min(var(--body), 22px);
-    border-color: transparent;
-    background-color: transparent;
-    font-weight: 600;
-  }
-  /* Bars grow a little with the text size, but leave the screen to the content. */
-  .bar {
+    /* Bars grow a little with the text size, but leave the screen to the content. */
     --control: min(2.75rem, 52px);
-  }
-  .brand {
-    min-width: var(--control);
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-block: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-2);
   }
   .brand .logo {
     height: min(1.75rem, 34px);
   }
-  .brand span,
-  .find span,
-  .find kbd,
+  .where select {
+    padding: 0 28px 0 min(var(--space-3), 12px);
+    font-size: min(var(--body), 22px);
+  }
+  .who {
+    width: var(--control);
+    padding: 0;
+    justify-content: center;
+    flex: none;
+  }
   .who span {
     position: absolute;
     width: 1px;
@@ -171,64 +154,50 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .find,
-  .who {
-    width: var(--control);
-    min-height: var(--control);
-    padding: 0;
-    justify-content: center;
-    flex: none;
-    border-radius: var(--capsule);
-    background: none;
-    color: var(--accent-text);
-  }
-  .find .icon,
-  .who .icon {
-    width: min(1.5rem, 30px);
-    height: min(1.5rem, 30px);
+  .menu {
+    display: grid;
+    place-items: center;
   }
   .nav {
-    position: fixed;
-    inset: auto var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom));
-    max-width: 32rem;
-    margin: 0 auto;
-    display: flex;
-    padding: var(--space-1);
-    border-radius: var(--capsule);
-    border: 1px solid var(--glass-edge);
-    box-shadow: var(--float);
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    height: calc(100dvh - 100%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-2) var(--gutter) var(--space-8);
+    border: 0;
+    border-radius: 0;
   }
-  .nav a {
-    position: relative;
-    flex: 1 1 0;
-    min-width: 0;
-    flex-direction: column;
-    justify-content: center;
-    gap: 2px;
-    min-height: min(3rem, 60px);
-    border-radius: var(--capsule);
-    font-size: clamp(11px, var(--caption), 3.1vw);
-    line-height: 1.2;
+  .nav.open {
+    display: block;
+  }
+  /* The page behind the menu stays where it is. */
+  html:has(.nav.open) {
+    overflow: hidden;
+  }
+  .nav a,
+  .nav a[aria-current] {
+    justify-content: start;
+    gap: var(--space-4);
+    min-height: 3.75rem;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--soft);
+    font-size: 1.75rem;
+    letter-spacing: -0.03em;
+  }
+  .nav a + a {
+    border-top: 1px solid var(--line);
+  }
+  .nav a:is(:hover, [aria-current]) {
+    color: var(--ink);
   }
   .nav .icon {
-    width: min(1.5rem, 30px);
-    height: min(1.5rem, 30px);
-  }
-  .nav .count {
-    position: absolute;
-    top: 0;
-    left: calc(50% + 0.375rem);
-  }
-  /* Content fades out under the tab bar instead of running into it. */
-  .frame::after {
-    content: "";
-    position: fixed;
-    inset: auto 0 0;
-    height: calc(5rem + env(safe-area-inset-bottom));
-    background: linear-gradient(transparent, var(--page) 80%);
-    pointer-events: none;
+    display: block;
   }
   .main {
-    padding: var(--space-4) var(--space-4) calc(6.5rem + env(safe-area-inset-bottom));
+    padding: var(--space-6) var(--gutter) calc(var(--space-16) + env(safe-area-inset-bottom));
   }
 }

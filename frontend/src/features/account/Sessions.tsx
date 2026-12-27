@@ -16,7 +16,9 @@ export function Sessions({ sessions }: { sessions: Session[] }) {
   };
   return (
     <section className="block">
-      <h2>Where You Are Signed In</h2>
+      <header>
+        <h2>Where You Are Signed In</h2>
+      </header>
       <Table columns={["Device", "Address", "Last Used", ""]} empty="Nowhere.">
         {sessions.map((session) => (
           <tr key={session.id}>

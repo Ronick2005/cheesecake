@@ -16,8 +16,12 @@ export function ConnectedAccounts({ connected }: { connected: Connected[] }) {
   if (!shown.length) return null;
   return (
     <section className="block">
-      <h2>Connected Accounts</h2>
-      <p className="soft">Sign in with these instead of your password. The code is still needed.</p>
+      <header>
+        <h2>Connected Accounts</h2>
+        <p className="soft">
+          Sign in with these instead of your password. The code is still needed.
+        </p>
+      </header>
       <div className="cell">
         {shown.map((provider) => (
           <Account

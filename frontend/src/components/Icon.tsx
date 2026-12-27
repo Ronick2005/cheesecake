@@ -4,9 +4,11 @@ import {
   Clock,
   Copy,
   Layers,
+  Menu,
   Search,
   Server,
   Users,
+  X,
   type LucideIcon,
 } from "lucide-react";
 
@@ -14,9 +16,11 @@ const ICONS = {
   account: CircleUserRound,
   activity: Clock,
   apps: CakeSlice,
+  close: X,
   copy: Copy,
   deployments: Layers,
   members: Users,
+  menu: Menu,
   search: Search,
   server: Server,
 } satisfies Record<string, LucideIcon>;

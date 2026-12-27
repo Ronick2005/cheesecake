@@ -1,19 +1,34 @@
+/* Three ways, side by side where there is room. */
 .ways {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-5);
-  max-width: 47.5rem;
+  gap: var(--space-12);
+}
+.ways > * {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+  align-content: start;
+}
+@container (min-width: 60rem) {
+  .ways {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--space-16);
+  }
+  .ways > :first-child {
+    grid-row: 1 / span 3;
+  }
 }
 .about {
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
 }
 /* Dashed says that something can be dropped here. */
-.zone {
-  border: 2px dashed var(--edge);
+.ways > .zone {
+  padding: var(--space-6);
+  border: 1px dashed var(--edge);
 }
-.zone.over {
-  border-color: var(--accent-text);
-  background: var(--fill);
+.ways > .zone.over {
+  border-color: var(--custard);
+  background: var(--raised);
 }
 .row.grow {
   align-items: end;
@@ -30,10 +45,8 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-3);
   align-items: center;
-  padding: var(--space-2) 3px;
-}
-.branch + .branch {
-  border-top: 1px solid var(--separator);
+  padding: var(--space-2) 4px;
+  border-top: 1px solid var(--line);
 }
 .branch label {
   display: flex;
@@ -46,22 +59,24 @@
 .branch input:disabled {
   opacity: 0.5;
 }
-/* Details that open in place, one under the other in one cell. */
+/* Details that open in place, one under the other. */
 .disclosures {
-  padding: var(--space-1) var(--space-5);
   gap: 0;
 }
+.ways > .disclosures {
+  padding-top: 0;
+}
 .disclosures > details + details {
-  border-top: 1px solid var(--separator);
+  border-top: 1px solid var(--line);
 }
 .disclosures > details > summary {
-  min-height: 2.75rem;
+  min-height: 3.5rem;
 }
 .inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
-  padding: var(--space-1) 0 var(--space-4);
+  gap: var(--space-6);
+  padding: var(--space-2) 0 var(--space-6);
 }
 .pair {
   display: grid;

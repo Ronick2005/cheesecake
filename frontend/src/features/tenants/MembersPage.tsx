@@ -57,10 +57,12 @@ function InviteForm({ tenant }: { tenant: Tenant }) {
   };
   return (
     <section className="block">
-      <h2>Invite Someone</h2>
-      <p className="soft">
-        Each link works for one person, within 7 days. They create an account or sign in with it.
-      </p>
+      <header>
+        <h2>Invite Someone</h2>
+        <p className="soft">
+          Each link works for one person, within 7 days. They create an account or sign in with it.
+        </p>
+      </header>
       <ActionForm className="cell row" action={create} submit="Create Invite Link" busy="Creating…">
         <select
           aria-label="Role for the invite"
@@ -170,7 +172,9 @@ function InviteTable({ tenant }: { tenant: Tenant }) {
   };
   return (
     <section className="block">
-      <h2>Unused Invites</h2>
+      <header>
+        <h2>Unused Invites</h2>
+      </header>
       <Table columns={["Role", "Created By", "Expires", ""]} empty="None.">
         {tenant.invites.map((invite) => (
           <tr key={invite.id}>
@@ -198,11 +202,13 @@ function DeleteTenant({ tenant }: { tenant: Tenant }) {
   };
   return (
     <section className="block">
-      <h2>Delete Tenant</h2>
-      <p className="soft">
-        {tenant.name} has {tenant.apps} of at most {tenant.max_apps} apps. Delete them before
-        deleting the tenant.
-      </p>
+      <header>
+        <h2>Delete Tenant</h2>
+        <p className="soft">
+          {tenant.name} has {tenant.apps} of at most {tenant.max_apps} apps. Delete them before
+          deleting the tenant.
+        </p>
+      </header>
       <div className="cell row">
         <ConfirmButton
           className="danger"

@@ -1,178 +1,208 @@
-/* Home: the cake is the one thing here with color. */
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+/* Home: a stage with every app as a standing slab of cake. The only place with color. */
+.stage {
+  margin-bottom: var(--space-12);
+}
+.stage.over {
+  outline: 2px dashed var(--custard);
+  outline-offset: var(--space-2);
+}
+.stage-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-6) var(--space-12);
+  margin-bottom: var(--space-12);
+}
+.stage-text h1 {
+  flex: 1 1 60%;
+  max-width: 12ch;
+  font-size: var(--display);
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+}
+.stage-text > div {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-6);
-  padding: var(--space-6) var(--space-8);
-  margin-bottom: var(--space-6);
-  border-radius: var(--radius-xl);
-  background: var(--cell);
+  gap: var(--space-4) var(--space-6);
 }
-.hero p {
-  margin: var(--space-2) 0 var(--space-5);
-  color: var(--label-2);
+.stage-text p {
+  max-width: 24ch;
 }
-.hero-cake {
-  border-radius: var(--radius-m);
-}
-.hero-cake.over {
-  outline: 3px dashed var(--accent-text);
-}
-@container (max-width: 44rem) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-    padding: var(--space-5);
-  }
-  /* Room for long names on both sides. */
-  .hero .cake {
-    width: 84%;
-    margin: 0 auto;
-  }
-  .hero .cake-name {
-    font-size: 23px;
+@container (min-width: 60rem) {
+  .stage-text p {
+    text-align: right;
   }
 }
 
-@container (max-width: 34rem) {
-  .hero .button {
-    width: 100%;
-  }
+/* From one edge of the window to the other. It scrolls sideways when there is no room. The slabs
+   are drawn on a canvas behind the names. */
+.shelf {
+  position: relative;
+  margin-inline: calc(-1 * var(--side));
 }
-
-.cake {
-  display: block;
+.shelf canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  overflow: visible;
-}
-.plate {
-  fill: var(--plate);
-}
-.plate-edge {
-  fill: var(--plate-edge);
-}
-.free {
-  fill: none;
-  stroke: var(--label-2);
-  stroke-opacity: 0.6;
-  stroke-width: 1.5;
-  stroke-dasharray: 5 5;
-  stroke-linejoin: round;
-}
-.cake .sponge {
-  fill: var(--custard);
-}
-.cake .alt {
-  fill: var(--cream);
-}
-.cake .live {
-  fill: #4a5ac0;
-}
-.cake .crust {
-  fill: var(--crust);
-}
-.cake .icing,
-.cake .top {
-  fill: var(--icing);
-}
-.cake .side-a,
-.cake .side-b {
-  filter: brightness(0.9);
-}
-.cake .icing {
-  filter: brightness(0.88);
-}
-.cake .berry {
-  fill: #3a49a8;
-}
-.cake .shine {
-  fill: #fff;
-  opacity: 0.7;
-}
-.crashing .icing,
-.crashing .top {
-  fill: #e0646c;
-}
-.crashing .berry {
-  fill: #8e1620;
-}
-.stopped .icing,
-.stopped .top,
-.none .icing,
-.none .top {
-  fill: #b9bfd8;
-}
-.stopped .berry,
-.none .berry {
-  fill: #7d84a6;
-}
-.stopped .sponge,
-.none .sponge {
-  fill: #dcd9cf;
-}
-.stopped .live {
-  fill: #9aa1c0;
-}
-.deploying .icing,
-.deploying .top {
-  fill: #ffe39a;
-}
-.deploying .berry {
-  fill: var(--crust);
-}
-.cake-name {
-  fill: var(--label);
-  font-size: 17px;
-  font-weight: 600;
+  height: 100%;
   pointer-events: none;
 }
-.slice-link {
-  cursor: pointer;
+/* The table has no edge. It gets dark. */
+.shelf canvas + .shelf-scroll::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 16%;
+  background: linear-gradient(transparent, var(--ground));
+  pointer-events: none;
 }
-.slice-link:focus-visible {
+.shelf-scroll {
+  position: relative;
+  padding-inline: var(--side);
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.shelf-scroll::-webkit-scrollbar {
+  display: none;
+}
+.floor {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(7.25rem, 1fr);
+  height: clamp(24rem, 54vh, 37rem);
+}
+.place {
+  position: relative;
+  padding-top: 6rem;
+  color: inherit;
+  text-decoration: none;
+}
+.place:focus-visible {
   outline: none;
 }
-.lift {
-  transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1);
+.place-name {
+  position: absolute;
+  inset: var(--space-2) 0 auto; /* room for the focus ring */
+  display: grid;
+  gap: 0.125rem;
+  padding-right: var(--space-4);
 }
-.slice-link:hover .lift,
-.slice-link:focus-visible .lift {
-  transform: translateY(-16px);
+.place-name .status {
+  font-size: var(--small);
 }
-.slice-link:focus-visible .top {
-  stroke: var(--label);
-  stroke-width: 4;
+.place:focus-visible .place-name strong {
+  outline: 2px solid var(--custard);
+  outline-offset: 3px;
+}
+/* Without a graphics card: flat sides, turned by the stylesheet. They stand on a floor below the
+   picture, so their foot is never seen. */
+.flat .shelf-scroll {
+  border-bottom: 1px solid var(--line);
+}
+.flat .floor {
+  --depth: 27rem;
+  perspective: 68rem;
+  perspective-origin: var(--eye, 50%) 42%;
+}
+.flat .place {
+  transform-style: preserve-3d;
+}
+.slab {
+  position: absolute;
+  top: 5.5rem;
+  left: 0;
+  width: 0.625rem;
+  height: 120%;
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--open, 0) * 6.5rem)) rotateY(calc(var(--turn, 0) * -12deg));
+}
+.slab > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+}
+.slab .edge {
+  width: 100%;
+}
+.slab .side {
+  width: var(--depth);
+  transform-origin: 0 50%;
+  transform: rotateY(90deg);
+}
+.slab .right {
+  left: 100%;
+}
+.slab svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.slab .custard {
+  fill: var(--custard);
+}
+.slab .cream {
+  fill: var(--cream);
+}
+.slab .live {
+  fill: var(--berry);
+}
+.slab .crust {
+  fill: var(--crust);
+}
+/* Every color has a second one for the sides. */
+.slab .side .custard {
+  fill: var(--custard-side);
+}
+.slab .side .cream {
+  fill: var(--cream-side);
+}
+.slab .side .live {
+  fill: var(--berry-side);
+}
+.slab .side .crust {
+  fill: var(--crust-side);
+}
+.slab .bad {
+  fill: var(--bad);
+}
+.slab .old {
+  fill: #5c5c58;
+}
+.slab .old:nth-child(even) {
+  fill: #7a7a76;
+}
+.slab.free > span {
+  border: 2px solid var(--outline);
+}
+/* Thicker at the back, where the angle makes lines thin. */
+.slab.free > .side {
+  border-width: 2px 10px 2px 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .cake.fresh .lift {
-    animation: serve 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
-  }
-  .deploying .lift {
-    animation: rise 1.6s ease-in-out infinite alternate;
-  }
-  .layer.building .wall {
-    animation: glow 1s ease-in-out infinite alternate;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lift {
-    transition: none;
-  }
-}
-@keyframes serve {
-  from {
-    transform: translateY(-46px);
-    opacity: 0;
-  }
-}
-@keyframes rise {
-  to {
-    transform: translateY(-14px);
+  .slab .busy {
+    animation: glow 1s steps(30) infinite alternate;
   }
 }
 @keyframes glow {
   to {
-    opacity: 0.55;
+    fill: var(--ink);
+  }
+}
+@media (max-width: 40em) {
+  .stage-text {
+    margin-bottom: var(--space-8);
+  }
+  .stage-text > div {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .floor {
+    height: clamp(21rem, 50vh, 28rem);
   }
 }

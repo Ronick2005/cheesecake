@@ -25,7 +25,9 @@ export function TwoStep({ since, left }: { since: number; left: number }) {
   };
   return (
     <section className="block">
-      <h2>Two-Step Sign-In</h2>
+      <header>
+        <h2>Two-Step Sign-In</h2>
+      </header>
       <div className="cell">
         <div className="setting">
           <div>

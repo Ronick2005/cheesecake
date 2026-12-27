@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState, type ReactNode } from "react";
-import { Link, NavLink, useNavigate } from "react-router";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { overviewQuery } from "../api/queries";
 import { useTitle } from "../lib/hooks";
 import { useSession } from "../session/context";
@@ -20,23 +20,39 @@ interface Props {
 /** Navigation, and the page next to it. */
 export function Frame({ title, children }: Props) {
   const [isSearching, setSearching] = useState(false);
+  const { bar, isOpen, toggle } = useMenu();
   useTitle(title);
   useSearchKeys(() => setSearching(true));
   return (
     <div className="frame">
-      <header className="bar">
-        <Link className="brand" to="/apps" aria-label="Cheesecake, home">
-          <Logo />
-          <span>Cheesecake</span>
-        </Link>
-        <TenantPicker />
-        <button className="find" aria-label="Search and jump" onClick={() => setSearching(true)}>
-          <Icon name="search" />
-          <span>Search</span>
-          <kbd>{IS_MAC ? "⌘K" : "Ctrl K"}</kbd>
-        </button>
-        <Navigation />
-        <AccountLink />
+      <header className="bar" ref={bar}>
+        <div className="where">
+          <Link className="brand" to="/apps" aria-label="Cheesecake, home">
+            <Logo />
+          </Link>
+          <TenantPicker />
+        </div>
+        <Navigation isOpen={isOpen} />
+        <div className="tools">
+          <button
+            className="round"
+            aria-label="Search and jump"
+            title={`Search, ${IS_MAC ? "⌘K" : "Ctrl K"}`}
+            onClick={() => setSearching(true)}
+          >
+            <Icon name="search" />
+          </button>
+          <AccountLink />
+          <button
+            className="round menu"
+            aria-label="Menu"
+            aria-expanded={isOpen}
+            aria-controls="nav"
+            onClick={toggle}
+          >
+            <Icon name={isOpen ? "close" : "menu"} />
+          </button>
+        </div>
       </header>
       <main className="main">
         <TenantNotice />
@@ -45,6 +61,34 @@ export function Frame({ title, children }: Props) {
       {isSearching && <Palette onClose={() => setSearching(false)} />}
     </div>
   );
+}
+
+/** The places on small screens. It closes when we get somewhere, press Escape or look elsewhere. */
+function useMenu() {
+  const bar = useRef<HTMLElement>(null);
+  const { key } = useLocation();
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const isOpen = openAt === key;
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpenAt(null);
+      bar.current?.querySelector<HTMLElement>(".menu")?.focus();
+    };
+    const onPointer = (event: Event) => {
+      if (event.target instanceof Node && !bar.current?.contains(event.target)) setOpenAt(null);
+    };
+    addEventListener("keydown", onKey);
+    addEventListener("pointerdown", onPointer);
+    addEventListener("focusin", onPointer);
+    return () => {
+      removeEventListener("keydown", onKey);
+      removeEventListener("pointerdown", onPointer);
+      removeEventListener("focusin", onPointer);
+    };
+  }, [isOpen]);
+  return { bar, isOpen, toggle: () => setOpenAt(isOpen ? null : key) };
 }
 
 function useSearchKeys(open: () => void) {
@@ -83,10 +127,10 @@ function TenantPicker() {
   );
 }
 
-function Navigation() {
+function Navigation({ isOpen }: { isOpen: boolean }) {
   const { me, tenant } = useSession();
   return (
-    <nav className="nav" aria-label="Main">
+    <nav id="nav" className={`nav ${isOpen ? "open" : ""}`} aria-label="Main">
       {tenant && (
         <>
           <Place to="/apps" icon="apps" name="Apps" />

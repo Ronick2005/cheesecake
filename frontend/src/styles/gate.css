@@ -1,78 +1,88 @@
-/* Signed out, and other single questions: one cell in the middle. */
+/* Signed out, and other single questions: the question on the left, the cake on the right. */
 .gate {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
-  place-content: center;
-  grid-template-columns: minmax(0, 26rem);
-  gap: var(--space-6);
-  padding: var(--space-6) var(--space-4);
+  grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
 }
-.gate .brand {
-  justify-self: center;
+.gate-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--gutter);
 }
 .gate .logo {
-  height: 4.5rem;
-}
-.gate .brand span {
-  display: none;
+  height: 2.5rem;
 }
 .gate .form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-5);
-  padding: var(--space-8);
-  border-radius: var(--radius-xl);
-  background: var(--cell);
-}
-.gate .form h1 {
-  font-size: var(--title-1);
+  gap: var(--space-6);
 }
 .gate .form h1 + p {
-  margin-top: calc(-1 * var(--space-3));
+  margin-top: calc(-1 * var(--space-2));
 }
 .gate .form button.main-action[type="submit"] {
   width: 100%;
 }
-.gate .where {
-  justify-self: center;
-  text-align: center;
+.shelf.picture {
+  margin: 0;
+}
+.picture .shelf-scroll {
+  height: 100%;
+  overflow: hidden;
+  padding-inline: var(--space-6) 0;
+}
+.picture .floor {
+  height: 100%;
+}
+.picture .place {
+  padding-top: 24vh;
+}
+.picture .slab {
+  top: 14%;
+}
+@media (max-width: 56.24em) {
+  .gate {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gate-page {
+    max-width: 32rem;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .shelf.picture {
+    display: none;
+  }
 }
 .code {
-  font: 600 var(--title-1) / 1.2 var(--mono);
-  text-align: center;
-  letter-spacing: 0.06em;
   padding: var(--space-4);
-  border-radius: var(--radius-m);
-  background: var(--fill);
-}
-@media (max-width: 480px) {
-  .gate .form {
-    padding: var(--space-5);
-  }
+  border: 1px solid var(--edge);
+  font: 500 2rem / 1.2 var(--mono);
+  letter-spacing: 0.06em;
+  text-align: center;
 }
 .providers {
   display: grid;
   gap: var(--space-2);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--separator);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
 }
 .code-input {
   font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
   letter-spacing: 0.12em;
 }
 .instructions {
   margin: 0;
-  padding-left: var(--space-5);
+  padding-left: var(--space-6);
   display: grid;
   gap: var(--space-1);
 }
-/* Cameras need dark on light, also when the page is dark. */
+/* Cameras need dark on light. */
 .qr {
-  justify-self: center;
+  justify-self: start;
   padding: var(--space-4);
-  border-radius: var(--radius-m);
   background: #fff;
 }
 .qr svg {
@@ -80,8 +90,8 @@
 }
 .codes {
   columns: 2;
-  text-align: center;
   font-size: var(--body);
+  text-align: center;
 }
 .on-phone {
   display: none;
