@@ -1,64 +1,134 @@
-/* Onest typeface: Copyright 2021 The Onest Project Authors, SIL Open Font License 1.1 (openfontlicense.org)
-   Tokens and their roles are described in DESIGN.md. Use the names below, never raw values. */
-@font-face {
-  font-family: Onest;
-  src: url("../assets/onest.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-
+/* Names follow Apple's semantic colors: page and cell are the grouped backgrounds, label and
+   label-2 the text on them. docs/design.md explains the roles. Use the names, never raw values.
+   Sizes are in rem, so the whole dashboard follows the text size people set in their browser. */
 :root {
-  --ground: #f1f3f9;
-  --surface: #ffffff;
-  --ink: #1b2147;
-  --soft: #545b80;
-  --line: #d6dbea;
-  --berry: #34439b;
-  --on-berry: #ffffff;
-  --wash: #e5e9f8;
-  --band: #232c6b;
-  --band-deep: #1b2358;
-  --on-band: #ffffff;
-  --band-soft: #c3caef;
-  --band-line: #46509a;
-  --custard: #f3c969;
-  --cream: #fbe6b0;
+  color-scheme: light dark;
+
+  --page: #f2f2f7;
+  --cell: #ffffff;
+  --raised: #ffffff;
+  --label: #1c1c1e;
+  --label-2: #5c5c63;
+  --separator: rgb(60 60 67 / 0.18);
+  --fill: rgb(120 120 128 / 0.14);
+  --fill-hover: rgb(120 120 128 / 0.22);
+  --segment: #ffffff;
+  --edge: rgb(60 60 67 / 0.56);
+  --glass: rgb(255 255 255 / 0.84);
+  --glass-edge: rgb(60 60 67 / 0.14);
+  --backdrop: rgb(0 0 0 / 0.28);
+  --float: 0 12px 40px rgb(0 0 0 / 0.16), 0 1px 3px rgb(0 0 0 / 0.08);
+
+  /* One accent: what can be pressed, and what is selected. */
+  --accent-fill: #3a4bc0;
+  --accent-text: #3546b8;
+  --on-accent: #ffffff;
+
+  --switch-on: #248a3d;
+  --switch-off: #8a8a90;
+
+  /* Status. Always with a word and a shape. */
+  --good: #17692f;
+  --warn: #7d5200;
+  --bad: #b3202a;
+  --warn-wash: rgb(255 189 46 / 0.2);
+  --bad-wash: rgb(255 59 48 / 0.1);
+
+  /* The cake. The only place with more than one color. */
+  --custard: #ffd166;
+  --on-custard: #14213d;
+  --cream: #ffe9b3;
   --crust: #a8692b;
   --icing: #8594e6;
-  --plate: #dfe4f6;
-  --plate-edge: #aab3dc;
-  --good: #1a7247;
-  --warn: #7d5200;
-  --bad: #ae2029;
-  --bad-wash: #fbe9ea;
-  --warn-wash: #fdf3d9;
-  --code: #1b2147;
-  --code-ink: #e4e8fb;
-  --r-s: 6px;
-  --r-m: 10px;
-  --r-l: 16px;
+  --plate: #e6e9f6;
+  --plate-edge: #c3c9e4;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+
+  /* Rounder outside than inside, so corners stay parallel. */
+  --radius-s: 0.5rem;
+  --radius-m: 0.75rem;
+  --radius-l: 1.25rem;
+  --radius-xl: 1.625rem;
+  --capsule: 100rem;
+
+  --large-title: min(2.125rem, 13vw);
+  --title-1: 1.75rem;
+  --title-2: 1.375rem;
+  --headline: 1.0625rem;
+  --body: 1.0625rem;
+  --footnote: 0.8125rem;
+  --caption: 0.6875rem;
+  --control: 2.75rem;
+  --control-small: 2.75rem;
+
+  --font: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* Room for a sidebar: denser, as on a Mac. Fingers still get 44 points, whatever the width. */
+@media (min-width: 900px) {
+  :root {
+    --body: 0.9375rem;
+    --headline: 1.0625rem;
+  }
+}
+@media (min-width: 900px) and (pointer: fine) {
+  :root {
+    --control: 2.125rem;
+    --control-small: 1.75rem;
+  }
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --ground: #12162c;
-    --surface: #1c2140;
-    --ink: #eceffc;
-    --soft: #a9b1d4;
-    --line: #343b64;
-    --berry: #a3affa;
-    --on-berry: #12162c;
-    --wash: #2a3162;
-    --band: #1c2456;
-    --band-deep: #161c45;
-    --band-soft: #b9c1ec;
-    --band-line: #3c4683;
-    --plate: #3a4480;
-    --plate-edge: #262e61;
-    --good: #74d6a5;
-    --warn: #f3c969;
-    --bad: #ff9da4;
-    --bad-wash: #43222f;
-    --warn-wash: #3a3324;
-    --code: #0c1022;
+    --page: #000000;
+    --cell: #1c1c1e;
+    --raised: #2c2c2e;
+    --label: #f5f5f7;
+    --label-2: #aeaeb5;
+    --separator: rgb(120 120 128 / 0.36);
+    --fill: rgb(120 120 128 / 0.26);
+    --fill-hover: rgb(120 120 128 / 0.38);
+    --segment: #636366;
+    --edge: rgb(174 174 181 / 0.6);
+    --glass: rgb(36 36 38 / 0.84);
+    --glass-edge: rgb(255 255 255 / 0.12);
+    --backdrop: rgb(0 0 0 / 0.55);
+    --float: 0 12px 40px rgb(0 0 0 / 0.5);
+    --accent-fill: #4d5cd6;
+    --accent-text: #a9b3ff;
+    --switch-off: #7c7c82;
+    --good: #5fd98a;
+    --warn: #ffcf6b;
+    --bad: #ffa19b;
+    --warn-wash: rgb(255 189 46 / 0.16);
+    --bad-wash: rgb(255 69 58 / 0.18);
+    --plate: #3a3c4d;
+    --plate-edge: #26283a;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --label-2: #3a3a40;
+    --separator: rgb(60 60 67 / 0.6);
+    --glass: var(--cell);
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --label-2: #d6d6dc;
+    --separator: rgb(235 235 245 / 0.5);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: var(--cell);
   }
 }

@@ -10,14 +10,14 @@ export function DeployPage() {
   const { name } = useParams();
   const { canEdit } = useSession();
   const { project } = useProject();
-  const title = name ? `New version of ${name}` : "New app";
+  const title = name ? `New Version of ${name}` : "New App";
   let content = <WaysToDeploy app={name} />;
   if (project) content = <UploadForm app={name} project={project} />;
   if (!canEdit) {
     content = (
       <p className="soft">
         You need the contributor role in an approved tenant to deploy.{" "}
-        <Link to="/apps">Go to your apps</Link>
+        <Link to="/apps">Go to Your Apps</Link>
       </p>
     );
   }

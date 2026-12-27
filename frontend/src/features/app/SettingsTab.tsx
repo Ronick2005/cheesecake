@@ -3,10 +3,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { api, unwrap, type AppDetail } from "../../api/client";
 import { envQuery, queryClient, refresh } from "../../api/queries";
-import { ActionButton } from "../../components/ActionButton";
 import { AppAddress } from "../../components/AppAddress";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { QueryState } from "../../components/QueryState";
+import { Switch } from "../../components/Switch";
 import { useAction } from "../../lib/hooks";
 import { toast } from "../../lib/toast";
 import { useSession } from "../../session/context";
@@ -20,7 +20,7 @@ export function SettingsTab() {
   return (
     <>
       <section className="block">
-        <h2>Environment variables</h2>
+        <h2>Environment Variables</h2>
         <p className="soft">
           Passwords, keys and options your app reads when it starts. Saving restarts the app. Names
           that start with NEXT_PUBLIC_, VITE_, REACT_APP_ or PUBLIC_ are built into the pages, so
@@ -43,34 +43,30 @@ interface SectionProps {
 }
 
 function PublicAddress({ app, canEdit }: SectionProps) {
-  const toggle = async () => {
+  const change = async (isPublic: boolean) => {
     const params = { path: { name: app.name } };
-    const body = { public: !app.public };
+    const body = { public: isPublic };
     const { url } = await unwrap(api.POST("/api/apps/{name}/public", { params, body }));
     toast(url ? `${app.name} is public at ${url.slice(8)}` : `${app.name} is no longer public`);
     await refresh("app", app.name);
   };
+  const about = app.url ? (
+    <>
+      Anyone on the internet can open this app at <AppAddress app={app} />.
+    </>
+  ) : (
+    "This app can only be opened on your own network."
+  );
   return (
     <section className="block">
-      <h2>Public address</h2>
-      <p className="soft">
-        {app.url ? (
-          <>
-            Anyone on the internet can open this app at <AppAddress app={app} />.
-          </>
+      <h2>Public Address</h2>
+      <div className="cell">
+        {canEdit ? (
+          <Switch label="Open to the Internet" about={about} isOn={app.public} onChange={change} />
         ) : (
-          "This app can only be opened on your own network."
+          <p className="soft">{about}</p>
         )}
-      </p>
-      {canEdit && (
-        <ActionButton
-          className={app.url ? undefined : "main-action"}
-          busy="Changing…"
-          action={toggle}
-        >
-          {app.url ? "Turn off public address" : "Make public"}
-        </ActionButton>
-      )}
+      </div>
     </section>
   );
 }
@@ -87,12 +83,12 @@ function ContainerPort({ app, canEdit }: SectionProps) {
   };
   return (
     <section className="block">
-      <h2>Container port</h2>
+      <h2>Container Port</h2>
       <p className="soft">
         The port your app listens on inside its container. The app's address does not change.
       </p>
       <form
-        className="row"
+        className="cell row setting"
         onSubmit={(event) => {
           event.preventDefault();
           void run(save);
@@ -112,7 +108,7 @@ function ContainerPort({ app, canEdit }: SectionProps) {
         </label>
         {canEdit && (
           <button className="main-action" type="submit" disabled={busy}>
-            {busy ? "Changing…" : "Change port"}
+            {busy ? "Changing…" : "Change Port"}
           </button>
         )}
       </form>
@@ -130,19 +126,21 @@ function DeleteApp({ name }: { name: string }) {
   };
   return (
     <section className="block">
-      <h2>Delete app</h2>
+      <h2>Delete App</h2>
       <p className="soft">
         Removes the app, every version and everything it stored in /data. This cannot be undone.
       </p>
-      <ConfirmButton
-        className="danger"
-        label="Delete app"
-        title={`Delete ${name}?`}
-        text="Its versions and stored data are removed for good."
-        confirm="Delete app"
-        typed={name}
-        action={remove}
-      />
+      <div className="cell row">
+        <ConfirmButton
+          className="danger"
+          label="Delete App"
+          title={`Delete ${name}?`}
+          text="Its versions and stored data are removed for good."
+          confirm="Delete App"
+          typed={name}
+          action={remove}
+        />
+      </div>
     </section>
   );
 }

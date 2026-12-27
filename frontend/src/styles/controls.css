@@ -1,169 +1,310 @@
-/* controls */
+/* Buttons are capsules. Filled in the accent color: the one thing most people came to do. */
 button,
 .button {
   font: inherit;
-  font-weight: 560;
-  padding: 8px 16px;
-  min-height: 44px;
-  border-radius: var(--r-s);
-  cursor: pointer;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
+  font-weight: 500;
+  min-height: var(--control);
+  padding: var(--space-1) var(--space-4);
+  border: 0;
+  border-radius: var(--capsule);
+  background: var(--fill);
+  color: var(--label);
   text-decoration: none;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-2);
+  transition: background 0.15s;
+}
+button:focus-visible,
+.button:focus-visible {
+  border-radius: var(--capsule);
 }
 button:hover,
 .button:hover {
-  border-color: var(--soft);
+  background: var(--fill-hover);
+  text-decoration: none;
 }
-.main-action,
-button.main-action {
-  background: var(--berry);
-  border-color: var(--berry);
-  color: var(--on-berry);
+button.main-action,
+.button.main-action {
+  background: var(--accent-fill);
+  color: var(--on-accent);
 }
-.main-action:hover {
-  filter: brightness(1.12);
+button.main-action:hover,
+.button.main-action:hover {
+  background: color-mix(in srgb, var(--accent-fill) 88%, black);
 }
-.button.on-band {
-  background: var(--custard);
-  border-color: var(--custard);
-  color: #1b2147;
+button:active,
+.button:active {
+  opacity: 0.75;
 }
 button.danger {
+  background: var(--bad-wash);
   color: var(--bad);
 }
 button.link {
-  border: 0;
-  background: none;
-  color: var(--berry);
-  padding: 0;
+  display: inline;
   min-height: 0;
+  /* A target of 44 points without moving the text around it. */
+  padding: var(--space-3) 0;
+  margin: calc(-1 * var(--space-3)) 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--accent-text);
+}
+button.link:hover {
   text-decoration: underline;
 }
 button.icon-only {
+  width: var(--control);
   padding: 0;
-  width: 40px;
-  min-height: 40px;
-  border-color: transparent;
+  flex: none;
   background: none;
-  color: var(--soft);
+  color: var(--accent-text);
 }
 button.icon-only:hover {
-  color: var(--ink);
-  border-color: var(--line);
+  background: var(--fill);
 }
 button:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: default;
 }
-button.find {
-  background: var(--band-deep);
-  color: var(--band-soft);
-  border-color: var(--band-line);
-}
+
 input,
-select {
-  font: inherit;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-s);
-  padding: 8px 10px;
-  min-height: 44px;
-  max-width: 100%;
-}
+select,
 textarea {
   font: inherit;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-s);
-  padding: 10px 12px;
-  width: 100%;
-  resize: vertical;
+  color: var(--label);
+  background: var(--cell);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-m);
+  min-height: var(--control);
+  padding: var(--space-1) var(--space-3);
+  max-width: 100%;
+}
+dialog :is(input, textarea) {
+  background: var(--raised);
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline-offset: 0;
+  border-radius: var(--radius-m);
+}
+input:read-only:not([type="checkbox"]),
+textarea:read-only {
+  border-color: transparent;
+  background: var(--fill);
+}
+select {
+  appearance: none;
+  padding-right: var(--space-8);
+  text-overflow: ellipsis;
+  cursor: pointer;
+  background: var(--cell)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2385858c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 6l3-3 3 3M5 10l3 3 3-3'/%3E%3C/svg%3E")
+    right var(--space-2) center / 1rem no-repeat;
+}
+select option {
+  color: var(--label);
+  background: var(--raised);
+}
+textarea {
   display: block;
+  width: 100%;
+  padding: var(--space-3);
+  resize: vertical;
 }
 textarea.mono {
-  font:
-    13.5px/1.6 ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    Consolas,
-    monospace;
-}
-textarea:hover {
-  border-color: var(--soft);
-}
-.field textarea {
-  margin-top: 4px;
+  font: var(--footnote) / 1.55 var(--mono);
 }
 input::placeholder,
 textarea::placeholder {
-  color: var(--soft);
+  color: var(--label-2);
   opacity: 1;
 }
-input[type="checkbox"] {
-  min-height: 0;
-  width: 18px;
-  height: 18px;
-  accent-color: var(--berry);
+/* Safari on iPhone and iPad zooms into any field with text smaller than this. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea,
+  textarea.mono {
+    font-size: max(1rem, var(--body));
+  }
 }
-input:hover,
-select:hover {
-  border-color: var(--soft);
-}
-.bar select,
-.bar select:hover {
-  background: var(--band-deep);
-  color: var(--on-band);
-  border-color: var(--band-line);
-}
+
 .field {
   display: block;
-  margin-bottom: 18px;
-  font-weight: 560;
+  font-weight: 500;
 }
-.field input,
-.field select {
+.field :is(input, select, textarea) {
   display: block;
   width: 100%;
-  margin-top: 4px;
+  margin-top: var(--space-2);
   font-weight: 400;
 }
 .field small {
   display: block;
   font-weight: 400;
-  font-size: 14px;
-  color: var(--soft);
-  margin-top: 4px;
+  font-size: var(--footnote);
+  color: var(--label-2);
+  margin-top: var(--space-2);
 }
+
+input[type="checkbox"] {
+  min-height: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent-fill);
+}
+/* On or off, and it works at once. */
+input[type="checkbox"].switch {
+  appearance: none;
+  position: relative;
+  width: 3.1875rem;
+  height: 1.9375rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--capsule);
+  background: var(--switch-off);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.switch::before {
+  content: "";
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+  transition: transform 0.25s var(--ease);
+}
+input[type="checkbox"].switch:checked {
+  background: var(--switch-on);
+}
+.switch:checked::before {
+  transform: translateX(1.25rem);
+}
+input[type="checkbox"].switch:focus-visible {
+  border-radius: var(--capsule);
+  outline-offset: 2px;
+}
+@media (min-width: 900px) and (pointer: fine) {
+  input[type="checkbox"].switch {
+    width: 2.375rem;
+    height: 1.375rem;
+  }
+  .switch:checked::before {
+    transform: translateX(1rem);
+  }
+}
+
+/* A few views of the same thing, side by side. */
+.segments {
+  display: flex;
+  padding: 2px;
+  border-radius: var(--capsule);
+  background: var(--fill);
+}
+.segments > * {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  min-height: calc(var(--control) - 4px);
+  padding: 0 var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--capsule);
+  background: none;
+  color: var(--label);
+  font-size: min(var(--body), 0.9375rem, 4cqi);
+  font-weight: 500;
+  white-space: nowrap;
+}
+/* Reaches to the edge of the track. */
+.segments > *::after {
+  content: "";
+  position: absolute;
+  inset: -2px 0;
+}
+.segments > :hover {
+  background: var(--fill);
+  text-decoration: none;
+}
+.segments > :focus-visible {
+  border-radius: var(--capsule);
+}
+.segments > :is([aria-current], [aria-pressed="true"]) {
+  background: var(--segment);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.14);
+  font-weight: 600;
+}
+@media (max-width: 899px) {
+  .segments > * {
+    padding: 0 var(--space-1);
+    font-size: min(var(--footnote), 4cqi);
+  }
+}
+
 progress {
   appearance: none;
-  width: 100%;
-  height: 10px;
-  border: 0;
-  border-radius: 99px;
-  background: var(--wash);
-  overflow: hidden;
-  margin: 4px 0 16px;
   display: block;
+  width: 100%;
+  height: 0.375rem;
+  border: 0;
+  border-radius: var(--capsule);
+  background: var(--fill);
+  overflow: hidden;
 }
 progress::-webkit-progress-bar {
-  background: var(--wash);
+  background: none;
 }
 progress::-webkit-progress-value {
-  background: var(--berry);
+  background: var(--accent-text);
+  border-radius: var(--capsule);
   transition: width 0.6s;
 }
 progress::-moz-progress-bar {
-  background: var(--berry);
+  background: var(--accent-text);
 }
+
+/* Disclosure: the triangle points to where the content opens. */
 summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control);
+  font-weight: 500;
   cursor: pointer;
-  font-weight: 560;
-  padding: 4px 0;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::before {
+  content: "";
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin: 0 0.125rem;
+  border: solid var(--label-2);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.25s var(--ease);
+  flex: none;
+}
+details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
 }

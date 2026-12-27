@@ -1,87 +1,78 @@
-/* deploying from here */
+.ways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  max-width: 47.5rem;
+}
+.about {
+  margin-top: var(--space-1);
+}
+/* Dashed says that something can be dropped here. */
 .zone {
-  border: 2px dashed var(--soft);
-  border-radius: var(--r-l);
-  padding: 40px 32px;
-  margin-bottom: 12px;
-  background: var(--surface);
+  border: 2px dashed var(--edge);
 }
 .zone.over {
-  border-color: var(--berry);
-  background: var(--wash);
-}
-.zone h2 {
-  font-size: 22px;
-}
-.zone.solid {
-  border: 1px solid var(--line);
-}
-.zone.solid form {
-  margin-top: 12px;
-}
-form .notice {
-  margin: 16px 0 0;
+  border-color: var(--accent-text);
+  background: var(--fill);
 }
 .row.grow {
   align-items: end;
 }
 .row.grow .field {
-  flex: 1 1 260px;
-  margin: 0;
-}
-.row.spaced {
-  margin-top: 16px;
+  flex: 1 1 16rem;
 }
 .branches {
-  max-height: 340px;
+  max-height: 21rem;
   overflow-y: auto;
-  margin: 8px 0 20px;
-  border-top: 1px solid var(--line);
 }
 .branch {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 12px;
+  gap: var(--space-3);
   align-items: center;
-  padding: 8px 4px;
-  border-bottom: 1px solid var(--line);
+  padding: var(--space-2) 3px;
+}
+.branch + .branch {
+  border-top: 1px solid var(--separator);
 }
 .branch label {
   display: flex;
-  gap: 10px;
+  gap: var(--space-3);
   align-items: center;
-  min-height: 44px;
+  min-height: 2.75rem;
   cursor: pointer;
   overflow-wrap: anywhere;
 }
 .branch input:disabled {
   opacity: 0.5;
 }
-.way {
-  border-bottom: 1px solid var(--line);
-  padding: 12px 0;
-  max-width: 760px;
+/* Details that open in place, one under the other in one cell. */
+.disclosures {
+  padding: var(--space-1) var(--space-5);
+  gap: 0;
 }
-.way > summary {
-  font-size: 17px;
-  padding: 8px 0;
+.disclosures > details + details {
+  border-top: 1px solid var(--separator);
 }
-.way[open] {
-  padding-bottom: 24px;
+.disclosures > details > summary {
+  min-height: 2.75rem;
 }
-.picked {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 20px;
-  background: var(--wash);
-  border-radius: var(--r-m);
-  margin-bottom: 24px;
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-1) 0 var(--space-4);
 }
-
-/* Above the fields of the upload form. */
-.block > .notice {
-  margin: 0 0 24px;
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+  gap: var(--space-2);
+}
+@container (max-width: 34rem) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .pair .key {
+    grid-column: 1 / -1;
+  }
 }

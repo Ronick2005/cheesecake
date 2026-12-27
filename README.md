@@ -13,9 +13,10 @@ settings, version history and health checks.
 
 ## Install or update the server
 
-You need Ubuntu or Debian with Docker. Copy `cheesecake-install.sh` to the server and run:
+You need Ubuntu or Debian with Docker. On the server, run:
 
 ```sh
+curl -fL https://github.com/Ronick2005/cheesecake/releases/latest/download/cheesecake-install.sh -o cheesecake-install.sh
 sudo bash cheesecake-install.sh your.domain --portal
 ```
 
@@ -26,7 +27,7 @@ the dashboard at `https://portal.your.domain`. Both need a Cloudflare tunnel, se
 Running the script again updates Cheesecake. Accounts, apps and settings stay, and if the new version
 does not start, the previous one is put back. The first run also carries over a version 1 server.
 
-Get the script from the repository's releases, or build it yourself with `installer/build.sh`.
+The script comes from the newest release. You can also build it yourself with `installer/build.sh`.
 
 ## Install `ch` on your computers
 
@@ -75,4 +76,5 @@ After changing a request or response in `backend/src/cheesecake/schemas.py`, run
 `npm run generate-api` in `frontend/`. TypeScript then points at every place that has to follow.
 
 To publish a version, change the number in `backend/src/cheesecake/__init__.py` and
-`cli/src/cheesecake_cli/__init__.py`, and push a tag such as `v2.0.1`. GitHub then attaches the installer to a new release.
+`cli/src/cheesecake_cli/__init__.py`, and push to `main`. GitHub then tests it and publishes a release
+with the installer.

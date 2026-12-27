@@ -57,11 +57,11 @@ function InviteForm({ tenant }: { tenant: Tenant }) {
   };
   return (
     <section className="block">
-      <h2>Invite someone</h2>
+      <h2>Invite Someone</h2>
       <p className="soft">
         Each link works for one person, within 7 days. They create an account or sign in with it.
       </p>
-      <ActionForm className="row" action={create} submit="Create invite link" busy="Creating…">
+      <ActionForm className="cell row" action={create} submit="Create Invite Link" busy="Creating…">
         <select
           aria-label="Role for the invite"
           value={role}
@@ -76,7 +76,7 @@ function InviteForm({ tenant }: { tenant: Tenant }) {
       </ActionForm>
       {created && (
         <SecretDialog
-          title="Invite link"
+          title="Invite Link"
           text={`Send this to one person. It makes them ${aOrAn(created.role)} ${created.role} in ${tenant.name}, and is shown only now.`}
           value={`${window.location.origin}/#/invite/${created.code}`}
           onClose={() => setCreated(null)}
@@ -170,8 +170,8 @@ function InviteTable({ tenant }: { tenant: Tenant }) {
   };
   return (
     <section className="block">
-      <h2>Unused invites</h2>
-      <Table columns={["Role", "Created by", "Expires", ""]} empty="None.">
+      <h2>Unused Invites</h2>
+      <Table columns={["Role", "Created By", "Expires", ""]} empty="None.">
         {tenant.invites.map((invite) => (
           <tr key={invite.id}>
             <td>{capitalize(invite.role)}</td>
@@ -198,21 +198,23 @@ function DeleteTenant({ tenant }: { tenant: Tenant }) {
   };
   return (
     <section className="block">
-      <h2>Delete tenant</h2>
+      <h2>Delete Tenant</h2>
       <p className="soft">
         {tenant.name} has {tenant.apps} of at most {tenant.max_apps} apps. Delete them before
         deleting the tenant.
       </p>
-      <ConfirmButton
-        className="danger"
-        disabled={tenant.apps > 0}
-        label="Delete tenant"
-        title={`Delete ${tenant.name}?`}
-        text="Members lose access and its activity history is removed."
-        confirm="Delete tenant"
-        typed={tenant.slug}
-        action={remove}
-      />
+      <div className="cell row">
+        <ConfirmButton
+          className="danger"
+          disabled={tenant.apps > 0}
+          label="Delete Tenant"
+          title={`Delete ${tenant.name}?`}
+          text="Members lose access and its activity history is removed."
+          confirm="Delete Tenant"
+          typed={tenant.slug}
+          action={remove}
+        />
+      </div>
     </section>
   );
 }

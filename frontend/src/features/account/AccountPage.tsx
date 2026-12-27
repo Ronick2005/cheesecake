@@ -13,16 +13,18 @@ export function AccountPage() {
   return (
     <Frame title="Account">
       <PageHead title={me.user}>
-        <button onClick={signOut}>Sign out</button>
+        <button onClick={signOut}>Sign Out</button>
       </PageHead>
       <section className="block">
-        <h2>Change password</h2>
+        <h2>Change Password</h2>
         <p className="soft">This signs you out everywhere, including your terminals.</p>
         <PasswordForm />
       </section>
       <section className="block">
-        <h2>Use it from your terminal</h2>
-        <InstallSteps />
+        <h2>Use It from Your Terminal</h2>
+        <div className="cell">
+          <InstallSteps />
+        </div>
       </section>
     </Frame>
   );
@@ -40,8 +42,8 @@ function PasswordForm() {
     sessionToken.set(token);
   };
   return (
-    <ActionForm action={change} submit="Change password" busy="Changing…">
-      <Field label="Current password">
+    <ActionForm className="cell" action={change} submit="Change Password" busy="Changing…">
+      <Field label="Current Password">
         <input
           type="password"
           autoComplete="current-password"
@@ -50,7 +52,7 @@ function PasswordForm() {
           onChange={(e) => setOld(e.target.value)}
         />
       </Field>
-      <Field label="New password" hint="At least 10 characters.">
+      <Field label="New Password" hint="At least 10 characters.">
         <input
           type="password"
           autoComplete="new-password"

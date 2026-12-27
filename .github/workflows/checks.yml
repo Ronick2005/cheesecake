@@ -3,7 +3,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_call:
 permissions:
   contents: read
 concurrency:
@@ -53,8 +52,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        python: ["3.9", "3.13"]
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+        python: ["3.9", "3.13"] # 3.9 is not offered for ubuntu-26.04
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -73,4 +72,4 @@ jobs:
         with:
           node-version: 24
       - run: shellcheck --exclude=SC1090,SC2034,SC2317 installer/*.sh
-      - run: installer/build.sh && bash -n dist/cheesecake-install.sh
+      - run: bash installer/build.sh && bash -n dist/cheesecake-install.sh

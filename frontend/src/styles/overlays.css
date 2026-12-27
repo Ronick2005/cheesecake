@@ -1,91 +1,148 @@
 dialog {
-  border: 0;
+  width: min(27rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
   padding: 0;
-  border-radius: var(--r-m);
-  width: min(480px, calc(100vw - 32px));
-  background: var(--surface);
-  color: var(--ink);
-}
-dialog.log-box {
-  width: min(900px, calc(100vw - 32px));
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-xl);
+  background: var(--raised);
+  color: var(--label);
+  box-shadow: var(--float);
 }
 dialog::backdrop {
-  background: rgb(15 19 41 / 0.6);
+  background: var(--backdrop);
 }
-dialog .row {
-  justify-content: flex-end;
-  margin-top: 20px;
+/* The padding sits inside, so a click on the dialog itself is a click on the backdrop. */
+.dialog-body,
+.dialog-body > form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
 }
+.dialog-body {
+  padding: var(--space-6);
+}
+dialog h2 {
+  font-size: var(--headline);
+}
+/* The choices of a dialog are equally easy to reach. */
+.choices {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.choices button {
+  min-height: 2.75rem;
+}
+dialog.log-box {
+  width: min(56rem, calc(100vw - 2rem));
+}
+.log-box .choices {
+  grid-auto-columns: minmax(8rem, max-content);
+  justify-content: end;
+}
+/* Search floats like the navigation it belongs to. */
 dialog.palette {
   margin-top: 12vh;
-  width: min(560px, calc(100vw - 32px));
+  width: min(35rem, calc(100vw - 2rem));
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+.palette .dialog-body {
+  padding: var(--space-2);
+  gap: var(--space-2);
 }
 .palette input {
   width: 100%;
-  font-size: 18px;
-  min-height: 52px;
+  min-height: 3rem;
+  padding: 0 var(--space-4);
+  border-color: transparent;
+  border-radius: 1.125rem;
+  background: var(--fill);
+  font-size: 1.25rem;
 }
 .found {
   list-style: none;
-  margin: 8px 0 0;
+  margin: 0;
   padding: 0;
 }
 .found li {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 12px;
-  border-radius: var(--r-s);
+  gap: var(--space-4);
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border-radius: 1.125rem;
   cursor: pointer;
 }
 .found [aria-selected="true"] {
-  background: var(--wash);
+  background: var(--accent-fill);
+  color: var(--on-accent);
 }
-.toasts {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  display: grid;
-  gap: 8px;
-  max-width: min(440px, calc(100vw - 40px));
-  z-index: 9;
-}
-.toast {
-  background: var(--ink);
-  color: var(--surface);
-  padding: 12px 16px;
-  border-radius: var(--r-s);
-  display: flex;
-  gap: 14px;
-  align-items: start;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  max-height: 50vh;
-  overflow: auto;
-}
-.toast.bad {
-  background: var(--bad-wash);
-  color: var(--bad);
-  border: 1px solid var(--bad);
-}
-.toast button {
-  min-height: 0;
-  padding: 0;
-  background: none;
-  border: 0;
+.found [aria-selected="true"] .soft {
   color: inherit;
-  margin-left: auto;
-  text-decoration: underline;
-  flex: none;
-}
-/* The padding sits inside, so a click on the dialog itself is a click on the backdrop. */
-.dialog-body {
-  padding: 24px;
-}
-.palette .dialog-body {
-  padding: 12px;
 }
 .nothing {
-  padding: 10px 12px;
-  margin: 8px 0 0;
+  padding: var(--space-2) var(--space-4) var(--space-3);
+}
+
+.toasts {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 9;
+  display: grid;
+  gap: var(--space-2);
+  max-width: min(27rem, calc(100vw - 2rem));
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-height: 50vh;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-l);
+  background: var(--raised);
+  box-shadow: var(--float);
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.toast.bad {
+  color: var(--bad);
+}
+.toast button {
+  margin-left: auto;
+  flex: none;
+}
+
+@media (max-width: 899px) {
+  .toasts {
+    left: var(--space-4);
+    right: var(--space-4);
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+    max-width: none;
+  }
+}
+/* On a phone, questions come up from the bottom, near the thumb. */
+@media (max-width: 640px) {
+  dialog:not(.palette) {
+    margin-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open],
+  .toast {
+    animation: arrive 0.35s var(--ease);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
 }

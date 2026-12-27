@@ -19,12 +19,12 @@ describe("signing in", () => {
     open("/deployments");
     await userEvent.type(await screen.findByLabelText("Username"), " olga ");
     await userEvent.type(screen.getByLabelText("Password"), "a-long-password");
-    await userEvent.click(await button("Sign in"));
+    await userEvent.click(await button("Sign In"));
     expect(await screen.findByRole("alert")).toHaveTextContent("Wrong username or password.");
 
     calls.length = 0;
     fakeServer({ ...replies, "POST /api/login": { token: "new", user: "olga", admin: false } });
-    await userEvent.click(await button("Sign in"));
+    await userEvent.click(await button("Sign In"));
     expect(await screen.findByRole("heading", { name: "Deployments" })).toBeVisible();
     expect(sessionToken.get()).toBe("new");
   });
@@ -41,7 +41,7 @@ describe("signing in", () => {
     expect(screen.queryByLabelText(/Tenant name/)).toBeNull();
     await userEvent.type(screen.getByLabelText(/Username/), "rita");
     await userEvent.type(screen.getByLabelText(/Password/), "a-long-password");
-    await userEvent.click(await button("Create account"));
+    await userEvent.click(await button("Create Account"));
     expect(await screen.findByText("The whole cake is yours")).toBeVisible();
     const signup = calls.find((call) => call.path === "/api/signup");
     expect(signup?.body).toMatchObject({ user: "rita", invite: "abc" });
@@ -50,7 +50,7 @@ describe("signing in", () => {
   it("asks to sign in again when the session has ended", async () => {
     fakeServer({ "GET /api/me": new Refusal(401, "Not logged in") });
     open("/apps");
-    expect(await screen.findByRole("heading", { name: "Sign in" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Sign In" })).toBeVisible();
     expect(sessionToken.get()).toBeNull();
   });
 });
@@ -78,7 +78,7 @@ describe("tenants", () => {
     });
     open("/apps/shop/settings");
     expect(await screen.findByLabelText("Value of SECRET")).toHaveAttribute("readonly");
-    for (const name of ["Restart", "Save and restart", "Delete app", "Change port"]) {
+    for (const name of ["Restart", "Save and Restart", "Delete App", "Change port"]) {
       expect(screen.queryByRole("button", { name })).toBeNull();
     }
   });
@@ -86,7 +86,7 @@ describe("tenants", () => {
   it("lets a new person start with a tenant", async () => {
     fakeServer({ "GET /api/me": { ...me, tenants: [] } });
     open("/apps");
-    expect(await screen.findByRole("heading", { name: "Create a tenant" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "New Tenant" })).toBeVisible();
   });
 });
 
@@ -114,7 +114,7 @@ describe("an app", () => {
     open("/apps/shop");
     await userEvent.click(await button(/First/));
     expect(await screen.findByText("The first recorded version, with 3 files.")).toBeVisible();
-    await userEvent.click(await button("Go back to this"));
+    await userEvent.click(await button("Go Back to This"));
     expect(await screen.findByRole("status")).toHaveTextContent("Version 1 is live Warning: slow");
     expect(calls.find((call) => call.method === "POST")?.body).toEqual({ id: 1 });
   });
@@ -152,11 +152,11 @@ describe("an app", () => {
       "GET /api/apps": [],
     });
     open("/apps/shop/settings");
-    await userEvent.click(await button("Delete app"));
+    await userEvent.click(await button("Delete App"));
     const dialog = within(screen.getByRole("dialog"));
-    expect(dialog.getByRole("button", { name: "Delete app" })).toBeDisabled();
+    expect(dialog.getByRole("button", { name: "Delete App" })).toBeDisabled();
     await userEvent.type(dialog.getByLabelText("Type shop to confirm"), "shop");
-    await userEvent.click(dialog.getByRole("button", { name: "Delete app" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Delete App" }));
     expect(await screen.findByText("The whole cake is yours")).toBeVisible();
     expect(calls.some((call) => call.method === "DELETE")).toBe(true);
   });
@@ -171,7 +171,7 @@ describe("an app", () => {
     const input = await screen.findByLabelText("Value of A");
     await userEvent.clear(input);
     await userEvent.type(input, "two");
-    await userEvent.click(await button("Save and restart"));
+    await userEvent.click(await button("Save and Restart"));
     expect(await screen.findByRole("alert")).toHaveTextContent("already being changed");
     expect(screen.getByLabelText("Value of A")).toHaveValue("two");
     expect(calls.at(-1)?.body).toEqual({ set: { A: "two" }, unset: [] });
@@ -200,9 +200,9 @@ it("connects several branches of a repository", async () => {
   });
   open("/new");
   await userEvent.type(await screen.findByLabelText("Repository"), "acme/shop");
-  await userEvent.click(await button("Find branches"));
+  await userEvent.click(await button("Find Branches"));
   await userEvent.click(await screen.findByRole("checkbox", { name: "dev" }));
-  await userEvent.type(screen.getByLabelText(/Environment variables/), "A=1");
+  await userEvent.type(screen.getByLabelText(/Environment Variables/), "A=1");
   await userEvent.click(await button("Deploy"));
   await screen.findByRole("heading", { name: "shop is running" });
   expect(calls.find((call) => call.path === "/api/repos/deploy")?.body).toMatchObject({

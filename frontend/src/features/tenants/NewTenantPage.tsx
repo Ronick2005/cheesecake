@@ -19,8 +19,8 @@ export function NewTenantPage() {
     void navigate("/apps");
   };
   return (
-    <Frame title="Create a tenant">
-      <PageHead title="Create a tenant" />
+    <Frame title="New Tenant">
+      <PageHead title="New Tenant" />
       <section className="block">
         <p className="soft">
           A tenant is a separate space with its own apps and members.
@@ -28,7 +28,7 @@ export function NewTenantPage() {
             !me.admin &&
             " A server admin approves it before it can deploy."}
         </p>
-        <ActionForm action={create} submit="Create tenant" busy="Creating…">
+        <ActionForm className="cell" action={create} submit="Create Tenant" busy="Creating…">
           <Field label="Name" hint="Your team, company or project.">
             <input
               required

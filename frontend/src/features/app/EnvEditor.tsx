@@ -37,11 +37,24 @@ export function EnvEditor({ app, env }: { app: string; env: Env }) {
   return (
     <>
       <form
+        className="cell"
         onSubmit={(event) => {
           event.preventDefault();
           void run(save);
         }}
       >
+        {rows.length > 0 && !isHidden && (
+          <label className="setting">
+            <span>Show Values</span>
+            <input
+              type="checkbox"
+              role="switch"
+              className="switch"
+              checked={isShown}
+              onChange={(e) => setShown(e.target.checked)}
+            />
+          </label>
+        )}
         {rows.map((row) => (
           <div key={row.id} className="pair">
             <input
@@ -82,25 +95,15 @@ export function EnvEditor({ app, env }: { app: string; env: Env }) {
           {canEdit && (
             <>
               <button type="button" onClick={add}>
-                Add variable
+                Add Variable
               </button>
               <button type="button" onClick={() => setPasting(true)}>
                 Paste .env
               </button>
               <button className="main-action" type="submit" disabled={busy}>
-                {busy ? "Saving…" : "Save and restart"}
+                {busy ? "Saving…" : "Save and Restart"}
               </button>
             </>
-          )}
-          {rows.length > 0 && !isHidden && (
-            <label className="row">
-              <input
-                type="checkbox"
-                checked={isShown}
-                onChange={(e) => setShown(e.target.checked)}
-              />
-              Show values
-            </label>
           )}
         </div>
       </form>
@@ -140,7 +143,7 @@ function PasteDialog({ onClose, onPaste }: PasteProps) {
           fillIn();
         }}
       >
-        <h2>Paste a .env file</h2>
+        <h2>Paste a .env File</h2>
         <p>Matching names are replaced, new ones are added.</p>
         {error && (
           <div className="error" role="alert">
@@ -157,12 +160,12 @@ function PasteDialog({ onClose, onPaste }: PasteProps) {
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
-        <div className="row">
+        <div className="choices">
           <button type="button" onClick={onClose}>
             Cancel
           </button>
           <button className="main-action" type="submit">
-            Fill in
+            Fill In
           </button>
         </div>
       </form>

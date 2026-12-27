@@ -41,7 +41,7 @@ export function RepoPicker({ initial = "", onFound }: Props) {
           />
         </Field>
         <button className="main-action" type="submit" disabled={busy}>
-          {busy ? "Asking GitHub…" : "Find branches"}
+          {busy ? "Asking GitHub…" : "Find Branches"}
         </button>
       </div>
       {locked && <KeySteps repo={locked} />}
@@ -66,7 +66,7 @@ function KeySteps({ repo }: { repo: Repo }) {
           <OutLink href={repo.add_url ?? ""}>Open the repository's deploy keys on GitHub</OutLink>,
           paste it, and leave write access off.
         </li>
-        <li>Come back and choose Find branches again.</li>
+        <li>Come back and choose Find Branches again.</li>
       </ol>
     </div>
   );

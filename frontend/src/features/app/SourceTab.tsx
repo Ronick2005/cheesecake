@@ -9,6 +9,7 @@ import { ConfirmButton } from "../../components/ConfirmButton";
 import { Field } from "../../components/Field";
 import { OutLink } from "../../components/OutLink";
 import { QueryState } from "../../components/QueryState";
+import { Switch } from "../../components/Switch";
 import { useAction } from "../../lib/hooks";
 import { toast } from "../../lib/toast";
 import { useSession } from "../../session/context";
@@ -32,7 +33,9 @@ export function SourceTab() {
               Connect a branch, and every push to it deploys this app by itself. Its address,
               settings and saved data stay the same.
             </p>
-            <ConnectBranch app={app} />
+            <div className="cell">
+              <ConnectBranch app={app} />
+            </div>
           </>
         ) : (
           <p className="soft">Not connected.</p>
@@ -68,7 +71,7 @@ function Connected({ app, source, canEdit }: ConnectedProps) {
     await refresh("app", app.name);
   };
   return (
-    <>
+    <div className="cell">
       <p>
         Connected to{" "}
         <OutLink href={branchUrl(source)}>
@@ -79,13 +82,15 @@ function Connected({ app, source, canEdit }: ConnectedProps) {
       {canEdit && (
         <>
           <AutoDeploy app={app.name} isOn={source.auto} />
-          <details className="way">
+          <details>
             <summary>Change the repository, branch or folder</summary>
-            <ConnectBranch app={app} />
+            <div className="inner">
+              <ConnectBranch app={app} />
+            </div>
           </details>
-          <div className="row spaced">
+          <div className="row">
             <Link className="button" to="/new">
-              Deploy another branch
+              Deploy Another Branch
             </Link>
             <ConfirmButton
               className="danger"
@@ -98,33 +103,17 @@ function Connected({ app, source, canEdit }: ConnectedProps) {
           </div>
         </>
       )}
-    </>
+    </div>
   );
 }
 
 function AutoDeploy({ app, isOn }: { app: string; isOn: boolean }) {
-  const { busy, run } = useAction();
-  const [wanted, setWanted] = useState(isOn); // shown while the server saves it
   const change = async (auto: boolean) => {
     await api.POST("/api/apps/{name}/source", { params: { path: { name: app } }, body: { auto } });
     await refresh("app", app);
     toast(auto ? "Every push deploys by itself" : "Pushes no longer deploy by themselves");
   };
-  return (
-    <label className="row">
-      <input
-        type="checkbox"
-        checked={busy ? wanted : isOn}
-        disabled={busy}
-        onChange={(e) => {
-          const auto = e.target.checked;
-          setWanted(auto);
-          void run(() => change(auto));
-        }}
-      />
-      Deploy on every push
-    </label>
-  );
+  return <Switch label="Deploy on Every Push" isOn={isOn} onChange={change} />;
 }
 
 function ConnectBranch({ app }: { app: AppDetail }) {
@@ -153,7 +142,7 @@ function BranchForm({ app, repo }: { app: AppDetail; repo: Repo }) {
     void navigate(`/apps/${app.name}`);
   };
   return (
-    <ActionForm action={save} submit="Save and deploy" busy="Saving…">
+    <ActionForm action={save} submit="Save and Deploy" busy="Saving…">
       <Field label="Branch">
         <select value={branch} onChange={(e) => setBranch(e.target.value)}>
           {repo.branches.map((b) => (
@@ -201,6 +190,7 @@ function DockerfileEditor({ name, dockerfile, canEdit }: EditorProps) {
     <>
       <p className="soft">{explanation}</p>
       <form
+        className="cell"
         onSubmit={(event) => {
           event.preventDefault();
           void run(() => save(text, "Saved. It is used from the next deployment on."));
@@ -217,7 +207,7 @@ function DockerfileEditor({ name, dockerfile, canEdit }: EditorProps) {
           onChange={(e) => setText(e.target.value)}
         />
         {canEdit && (
-          <div className="row spaced">
+          <div className="row">
             <button className="main-action" type="submit" disabled={busy}>
               {busy ? "Saving…" : "Save Dockerfile"}
             </button>
@@ -228,7 +218,7 @@ function DockerfileEditor({ name, dockerfile, canEdit }: EditorProps) {
                   save("", "The project's own Dockerfile is used from the next deployment on.")
                 }
               >
-                Use the project's own
+                Use the Project's Own
               </ActionButton>
             )}
           </div>

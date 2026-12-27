@@ -1,54 +1,53 @@
-/* signed-out pages */
+/* Signed out, and other single questions: one cell in the middle. */
 .gate {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  place-content: center;
+  grid-template-columns: minmax(0, 26rem);
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-4);
 }
-.gate .art {
-  background: var(--band);
-  color: var(--on-band);
-  padding: 40px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+.gate .brand {
+  justify-self: center;
 }
-.gate .art .big {
-  width: min(80%, 380px);
-  height: auto;
-  align-self: center;
+.gate .logo {
+  height: 4.5rem;
 }
-/* The large logo is enough here. Small screens show the small one instead. */
-.gate .art .brand .logo {
+.gate .brand span {
   display: none;
 }
-.gate .art p {
-  color: var(--band-soft);
-  margin: 0;
-}
 .gate .form {
-  align-self: center;
-  justify-self: center;
-  width: min(420px, 100%);
-  padding: 40px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-8);
+  border-radius: var(--radius-xl);
+  background: var(--cell);
 }
 .gate .form h1 {
-  margin-bottom: 8px;
+  font-size: var(--title-1);
 }
-.gate .form form {
-  margin: 24px 0;
+.gate .form h1 + p {
+  margin-top: calc(-1 * var(--space-3));
 }
-.error {
-  color: var(--bad);
-  background: var(--bad-wash);
-  padding: 10px 14px;
-  border-radius: var(--r-s);
-  margin-bottom: 16px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.gate .form button.main-action[type="submit"] {
+  width: 100%;
+}
+.gate .where {
+  justify-self: center;
+  text-align: center;
 }
 .code {
-  font-size: 32px;
-  font-weight: 650;
+  font: 600 var(--title-1) / 1.2 var(--mono);
+  text-align: center;
   letter-spacing: 0.06em;
-  margin: 16px 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-m);
+  background: var(--fill);
+}
+@media (max-width: 480px) {
+  .gate .form {
+    padding: var(--space-5);
+  }
 }

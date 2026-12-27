@@ -5,15 +5,11 @@ import { Logo } from "./Logo";
 export function Gate({ children }: { children: ReactNode }) {
   return (
     <div className="gate">
-      <div className="art">
-        <a className="brand" href="#/">
-          <Logo />
-          <span>Cheesecake</span>
-        </a>
-        <Logo className="big" />
-        <p>Deployments on {window.location.hostname}</p>
-      </div>
+      <a className="brand" href="#/" aria-label="Cheesecake, home">
+        <Logo />
+      </a>
       <main className="form">{children}</main>
+      <p className="where soft small">Cheesecake on {window.location.hostname}</p>
     </div>
   );
 }

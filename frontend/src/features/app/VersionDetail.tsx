@@ -33,7 +33,7 @@ export function VersionDetail({ version }: { version: Version }) {
             busy="Switching…"
             action={() => makeLive(app.name, version.id)}
           >
-            {isNewer ? "Make it live" : "Go back to this"}
+            {isNewer ? "Make It Live" : "Go Back to This"}
           </ActionButton>
         )}
         {canSwitch && app.preview?.id !== version.id && (
@@ -64,8 +64,10 @@ export function VersionDetail({ version }: { version: Version }) {
           working versions are kept.
         </p>
       )}
-      <h3>What changed</h3>
-      <Changes app={app.name} version={version.id} />
+      <div>
+        <h3>What Changed</h3>
+        <Changes app={app.name} version={version.id} />
+      </div>
     </>
   );
 }

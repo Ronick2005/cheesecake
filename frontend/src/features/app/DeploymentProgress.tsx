@@ -37,7 +37,7 @@ export function DeploymentProgress({ app, version }: Props) {
   if (status === "building") return <Building version={version} deployment={data} />;
   if (status !== "failed" || !data) return null;
   return (
-    <section className="bake failed" role="alert">
+    <section className="cell bake failed" role="alert">
       <h2>Version {version} did not go live</h2>
       <p>
         {app.deployment
@@ -59,7 +59,7 @@ interface BuildingProps {
 function Building({ version, deployment }: BuildingProps) {
   const current = Math.max(STAGES.indexOf(deployment?.stage ?? ""), 0);
   return (
-    <section className="bake" aria-live="polite">
+    <section className="cell bake" aria-live="polite">
       <h2>Deploying version {version}</h2>
       <ol className="steps">
         {STEPS.map((step, index) => (

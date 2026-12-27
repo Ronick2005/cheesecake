@@ -22,7 +22,8 @@ export function AppsPage() {
   const { slug } = useTenant();
   const apps = useQuery(appsQuery(slug));
   return (
-    <Frame title="Apps" band={apps.data && <Band apps={apps.data} />}>
+    <Frame title="Apps">
+      {apps.data && <Hero apps={apps.data} />}
       <QueryState query={apps}>
         {(list) => {
           if (list.length) return <AppTable apps={list} />;
@@ -33,7 +34,7 @@ export function AppsPage() {
   );
 }
 
-function Band({ apps }: { apps: App[] }) {
+function Hero({ apps }: { apps: App[] }) {
   const { canEdit, config, tenant } = useSession();
   const { setProject } = useProject();
   const navigate = useNavigate();
@@ -47,29 +48,29 @@ function Band({ apps }: { apps: App[] }) {
     room = `Room for ${plural(free, "more app", "more apps")} in ${tenant?.name}.`;
   else if (apps.length) room = `${tenant?.name} is full. Delete an app to make room.`;
   return (
-    <>
-      <div className="band-text">
+    <section className="hero">
+      <div>
         <h1>{headline(apps)}</h1>
         <p>{room}</p>
         {canEdit && free > 0 && (
-          <Link className="button on-band" to="/new">
-            New app
+          <Link className="button main-action" to="/new">
+            New App
           </Link>
         )}
       </div>
       <div
-        className={canEdit && drop.isOver ? "band-cake over" : "band-cake"}
+        className={canEdit && drop.isOver ? "hero-cake over" : "hero-cake"}
         {...(canEdit && drop.handlers)}
       >
         <Cake apps={apps} capacity={config.max_apps} isFresh />
       </div>
-    </>
+    </section>
   );
 }
 
 function AppTable({ apps }: { apps: App[] }) {
   return (
-    <Table columns={["App", "Status", "Address", "Up today", "Last deployed"]} empty="No apps yet.">
+    <Table columns={["App", "Status", "Address", "Up Today", "Last Deployed"]} empty="No apps yet.">
       {apps.map((app) => {
         const detail = [app.source?.branch, app.note].filter(Boolean).join(": ");
         return (

@@ -19,18 +19,18 @@ export function DevicePage() {
   if (isApproved) {
     return (
       <Gate>
-        <h1>Terminal signed in</h1>
+        <h1>Terminal Signed In</h1>
         <p>You can close this tab and go back to your terminal.</p>
-        <Link to="/apps">Go to your apps</Link>
+        <Link to="/apps">Go to Your Apps</Link>
       </Gate>
     );
   }
   if (request.error) {
     return (
       <Gate>
-        <h1>Terminal login</h1>
+        <h1>Terminal Login</h1>
         <p className="error">{request.error.message}</p>
-        <Link to="/apps">Go to your apps</Link>
+        <Link to="/apps">Go to Your Apps</Link>
       </Gate>
     );
   }
@@ -48,9 +48,9 @@ export function DevicePage() {
         The computer calls itself {request.data.host} and connects from {request.data.ip}. If you
         did not just run ch login, cancel: approving gives that computer access to your account.
       </p>
-      <div className="row">
+      <div className="choices">
         <ActionButton className="main-action" busy="Approving…" action={approve}>
-          Approve login
+          Approve Login
         </ActionButton>
         <Link className="button" to="/apps">
           Cancel

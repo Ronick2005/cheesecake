@@ -21,7 +21,7 @@ export function InvitePage() {
       <Gate>
         <h1>Invite</h1>
         <p className="error">{invite.error.message}</p>
-        <Link to="/apps">Go to your apps</Link>
+        <Link to="/apps">Go to Your Apps</Link>
       </Gate>
     );
   }
@@ -41,12 +41,12 @@ export function InvitePage() {
       <p>
         {by} invited you as {aOrAn(role)} {role}. You are signed in as {me.user}.
       </p>
-      <div className="row">
+      <div className="choices">
         <ActionButton className="main-action" busy="Joining…" action={accept}>
           Join {tenant}
         </ActionButton>
         <Link className="button" to="/apps">
-          Not now
+          Not Now
         </Link>
       </div>
     </Gate>

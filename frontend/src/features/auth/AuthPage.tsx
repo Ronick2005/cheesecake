@@ -43,8 +43,8 @@ function AuthForm({ code, invite, problem, isTerminal, signup }: FormProps) {
   const [isBusy, setBusy] = useState(false);
   const navigate = useNavigate();
   const isClosed = signup === "closed" && !invite;
-  const action = isNew ? "Create account" : "Sign in";
-  useTitle(isNew ? "Create your account" : "Sign in");
+  const action = isNew ? "Create Account" : "Sign In";
+  useTitle(isNew ? "Create Your Account" : "Sign In");
 
   const submit = async (form: FormData) => {
     const text = (name: string) => String(form.get(name) ?? "");
@@ -70,7 +70,7 @@ function AuthForm({ code, invite, problem, isTerminal, signup }: FormProps) {
 
   return (
     <Gate>
-      <h1>{invite ? `Join ${invite.tenant}` : isNew ? "Create your account" : "Sign in"}</h1>
+      <h1>{invite ? `Join ${invite.tenant}` : isNew ? "Create Your Account" : "Sign In"}</h1>
       <p className="soft">{explain(invite, isNew, isTerminal)}</p>
       <form
         onSubmit={(event) => {
@@ -104,7 +104,7 @@ function AuthForm({ code, invite, problem, isTerminal, signup }: FormProps) {
         </Field>
         {isNew && !invite && (
           <Field
-            label="Tenant name"
+            label="Tenant Name"
             hint={`Your team, company or project.${
               signup === "approval"
                 ? " The server admin approves new tenants before they can deploy."
@@ -130,7 +130,7 @@ function AuthForm({ code, invite, problem, isTerminal, signup }: FormProps) {
         <p>
           {isNew ? "Already have an account? " : "New here? "}
           <button className="link" type="button" onClick={() => setNew(!isNew)}>
-            {isNew ? "Sign in" : "Create an account"}
+            {isNew ? "Sign In" : "Create an Account"}
           </button>
         </p>
       )}

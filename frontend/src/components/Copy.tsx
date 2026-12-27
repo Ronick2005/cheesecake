@@ -39,7 +39,7 @@ export function SecretDialog({ title, text, value, onClose }: SecretProps) {
       <h2>{title}</h2>
       <p>{text}</p>
       <pre>{value}</pre>
-      <div className="row">
+      <div className="choices">
         <button onClick={() => void copyText(value)}>Copy</button>
         <button className="main-action" onClick={onClose}>
           Done

@@ -49,18 +49,18 @@ function Output({ name, onAgain }: { name: string; onAgain: () => void }) {
   }, [name]);
 
   return (
-    <>
+    <section className="cell">
       <p className="soft">
         {state === "open" && "Following the app's output."}
         {state === "ended" && "The app stopped or was replaced. "}
         {state instanceof Error && `${state.message} `}
         {state !== "open" && (
           <button className="link" onClick={onAgain}>
-            Follow again
+            Follow Again
           </button>
         )}
       </p>
       <pre ref={box} className="tall" tabIndex={0} aria-label="App output" />
-    </>
+    </section>
   );
 }

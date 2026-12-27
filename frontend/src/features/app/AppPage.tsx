@@ -35,7 +35,7 @@ export function AppPage() {
       <QueryState query={app}>{(data) => <AppContent key={data.name} app={data} />}</QueryState>
       {app.error && !app.data && (
         <p>
-          <Link to="/apps">Go to your apps</Link>
+          <Link to="/apps">Go to Your Apps</Link>
         </p>
       )}
     </Frame>
@@ -65,7 +65,7 @@ function AppContent({ app }: { app: AppDetail }) {
         </div>
       )}
       {app.preview && <PreviewBar app={app} preview={app.preview} />}
-      <nav className="tabs" aria-label="App">
+      <nav className="segments app-tabs" aria-label="App">
         {TABS.map(([label, path]) => (
           <NavLink key={label} to={`/apps/${app.name}${path && `/${path}`}`} end>
             {label}
@@ -87,7 +87,7 @@ function Summary({ app }: { app: AppDetail }) {
         <Status value={app.status} />
       </div>
       {app.deployment && (
-        <div className="row tight">
+        <div className="address">
           <AppAddress app={app} />
           {url && <CopyButton text={url} label="Copy address" />}
         </div>
@@ -114,16 +114,16 @@ function AppActions({ app }: { app: AppDetail }) {
       {canChange &&
         (app.source ? (
           <ActionButton busy="Starting…" action={() => deployNewest(app.name)}>
-            Deploy latest commit
+            Deploy Latest Commit
           </ActionButton>
         ) : (
           <Link className="button" to={`/new/${app.name}`}>
-            New version
+            New Version
           </Link>
         ))}
       {app.deployment && url && (
         <OutLink className="button main-action" href={url}>
-          Open app
+          Open App
         </OutLink>
       )}
     </div>
@@ -176,7 +176,7 @@ function PreviewBar({ app, preview }: { app: AppDetail; preview: Preview }) {
       <div className="row">
         {url && (
           <OutLink className="button" href={url}>
-            Open preview
+            Open Preview
           </OutLink>
         )}
         {canEdit && !isChanging(app) && (
@@ -187,11 +187,11 @@ function PreviewBar({ app, preview }: { app: AppDetail; preview: Preview }) {
                 busy="Switching…"
                 action={() => makeLive(app.name, preview.id)}
               >
-                Make it live
+                Make It Live
               </ActionButton>
             )}
             <ActionButton busy="Closing…" action={() => closePreview(app.name)}>
-              Close preview
+              Close Preview
             </ActionButton>
           </>
         )}

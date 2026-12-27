@@ -42,7 +42,7 @@ function OutputDialog({ app, version, onClose }: Props & { onClose: () => void }
           </pre>
         )}
       </QueryState>
-      <div className="row">
+      <div className="choices">
         <button className="main-action" onClick={onClose}>
           Close
         </button>

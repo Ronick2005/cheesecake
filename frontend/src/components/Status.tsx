@@ -14,9 +14,9 @@ const KINDS: Record<string, string> = {
 };
 const WORDS: Record<string, string> = {
   ok: "Ready",
-  expired: "Cleaned up",
+  expired: "Cleaned Up",
   building: "Deploying",
-  pending: "Waiting for approval",
+  pending: "Waiting for Approval",
 };
 
 /** Always a word and a shape, never color alone. */

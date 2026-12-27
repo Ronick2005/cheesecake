@@ -47,16 +47,20 @@ function HostFacts({ host }: { host: Schemas["Host"] }) {
     host.mem_total &&
     `${formatGigabytes(host.mem_used ?? 0)} of ${formatGigabytes(host.mem_total)}`;
   return (
-    <Facts
-      items={[
-        ["Memory in use", memory],
-        [
-          "Disk in use",
-          `${formatGigabytes(host.disk_used)} of ${formatGigabytes(host.disk_total)}`,
-        ],
-        ["Load", `${host.load.toFixed(2)} on ${plural(host.cpus, "processor")}`],
-      ]}
-    />
+    <section className="block wide">
+      <div className="cell">
+        <Facts
+          items={[
+            ["Memory in Use", memory],
+            [
+              "Disk in Use",
+              `${formatGigabytes(host.disk_used)} of ${formatGigabytes(host.disk_total)}`,
+            ],
+            ["Load", `${host.load.toFixed(2)} on ${plural(host.cpus, "processor")}`],
+          ]}
+        />
+      </div>
+    </section>
   );
 }
 
@@ -152,9 +156,9 @@ function AppTable({ apps, tenants }: Pick<Overview, "apps" | "tenants">) {
   const names = new Map(tenants.map((t) => [t.slug, t.name]));
   return (
     <section className="block wide">
-      <h2>All apps</h2>
+      <h2>All Apps</h2>
       <Table
-        columns={["App", "Status", "Up today", "Tenant", "Address"]}
+        columns={["App", "Status", "Up Today", "Tenant", "Address"]}
         empty="No apps on this server yet."
       >
         {apps.map((app) => (
@@ -204,7 +208,7 @@ function UserTable({ users }: { users: UserRow[] }) {
       </Table>
       {reset && (
         <SecretDialog
-          title="Temporary password"
+          title="Temporary Password"
           text={`Give this to ${reset.name}. They can change it on their account page.`}
           value={reset.password}
           onClose={() => setReset(null)}
@@ -228,10 +232,10 @@ function UserActions({ name, onReset }: { name: string; onReset: (password: stri
   return (
     <span className="row">
       <ConfirmButton
-        label="Reset password"
+        label="Reset Password"
         title={`Reset ${name}'s password?`}
         text="They are signed out everywhere. You get a temporary password to pass on."
-        confirm="Reset password"
+        confirm="Reset Password"
         action={resetPassword}
       />
       <ConfirmButton
@@ -239,7 +243,7 @@ function UserActions({ name, onReset }: { name: string; onReset: (password: stri
         label="Remove"
         title={`Remove ${name}?`}
         text="Their account is deleted. Any tenant only they owned becomes yours."
-        confirm="Remove user"
+        confirm="Remove User"
         typed={name}
         action={remove}
       />

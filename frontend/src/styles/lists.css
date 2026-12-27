@@ -1,0 +1,221 @@
+/* Lists are cells with inset separators. Where a table does not fit, every row becomes a card. */
+.sheet {
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-l);
+  background: var(--cell);
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th {
+  padding: var(--space-3) var(--space-4) var(--space-2) 0;
+  text-align: left;
+  font-size: var(--footnote);
+  font-weight: 500;
+  color: var(--label-2);
+  white-space: nowrap;
+}
+td {
+  padding: var(--space-3) var(--space-4) var(--space-3) 0;
+  border-top: 1px solid var(--separator);
+  vertical-align: middle;
+}
+:is(th, td):last-child {
+  padding-right: 0;
+}
+td .clip {
+  max-width: 16rem;
+}
+td .name {
+  color: var(--label);
+  font-weight: 600;
+}
+/* The whole row opens it. Other things to press in the row lie above that. */
+tr:has(.name) {
+  position: relative;
+}
+td .name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+td .name:hover {
+  color: var(--accent-text);
+}
+td :is(a:not(.name), button, select) {
+  position: relative;
+  z-index: 1;
+}
+td a:not(.name) {
+  display: inline-block;
+  padding-block: 0.3125rem;
+  margin-block: -0.25rem;
+}
+td button.link {
+  display: inline-block;
+  min-width: 2.75rem;
+  text-align: left;
+}
+@media (pointer: coarse) {
+  td a:not(.name) {
+    padding-block: 0.75rem;
+    margin-block: -0.25rem -0.5rem;
+  }
+}
+td.end {
+  text-align: right;
+  white-space: nowrap;
+}
+td.end .row {
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+td.end button {
+  min-height: var(--control-small);
+  padding: 0 var(--space-3);
+  font-size: var(--footnote);
+}
+.nothing-yet {
+  padding: var(--space-4) 0;
+}
+
+.log {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 0 var(--space-4);
+  padding: var(--space-3) 0;
+}
+.log + .log {
+  border-top: 1px solid var(--separator);
+}
+
+/* Names and values, one per line. */
+.facts {
+  margin: 0;
+}
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+}
+.facts > div + div {
+  border-top: 1px solid var(--separator);
+}
+.facts dd {
+  margin: 0;
+  color: var(--label-2);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Status: a word and a shape. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--label-2);
+}
+.status::before {
+  content: "";
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.status.good {
+  color: var(--good);
+}
+.status.bad {
+  color: var(--bad);
+}
+.status.bad::before {
+  border-radius: 2px;
+}
+.status.warn {
+  color: var(--warn);
+}
+.status.warn::before {
+  border-radius: 1px;
+  transform: rotate(45deg) scale(0.85);
+}
+.status.off::before {
+  background: none;
+  border: 2px solid currentColor;
+}
+
+@container (max-width: 44rem) {
+  .cards thead {
+    display: none;
+  }
+  .cards tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) 0;
+  }
+  .cards tr + tr {
+    border-top: 1px solid var(--separator);
+  }
+  .cards td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .cards td:empty,
+  .cards td.desk {
+    display: none;
+  }
+  .cards td:nth-child(even):not(.end) {
+    justify-self: end;
+    text-align: right;
+  }
+  .cards td.full {
+    grid-column: 1 / -1;
+    justify-self: start;
+    font-size: 0.9375rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .cards td.end {
+    grid-column: 1 / -1;
+    margin-top: var(--space-1);
+    text-align: left;
+    white-space: normal;
+  }
+  .cards td.end:nth-child(even) {
+    grid-column: auto;
+    justify-self: end;
+  }
+  .cards td.end .row {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .cards td.end button {
+    font-size: var(--body);
+    padding: 0 var(--space-4);
+  }
+  .log {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 34rem) {
+  /* Actions share the width instead of breaking into ragged lines. */
+  .head > .row {
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+  .head > .row:empty {
+    display: none;
+  }
+  .head > .row > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

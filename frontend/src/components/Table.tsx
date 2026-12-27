@@ -11,7 +11,7 @@ export function Table({ columns, empty, children }: Props) {
   if (!children.length) {
     return (
       <div className="sheet">
-        <p className="soft log">{empty}</p>
+        <p className="soft nothing-yet">{empty}</p>
       </div>
     );
   }

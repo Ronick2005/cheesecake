@@ -33,8 +33,10 @@ function Stack({ versions }: { versions: Version[] }) {
     versions[0];
   const choose = (id: number) => {
     setParams({ version: String(id) }, { replace: true });
-    if (matchMedia("(max-width: 900px)").matches) {
-      document.getElementById("version-detail")?.scrollIntoView({ block: "start" });
+    const detail = document.getElementById("version-detail");
+    // On narrow screens it is under the stack.
+    if (detail && detail.getBoundingClientRect().top > window.innerHeight / 2) {
+      detail.scrollIntoView({ block: "start" });
     }
   };
   return (
@@ -60,7 +62,7 @@ function Stack({ versions }: { versions: Version[] }) {
         ))}
         <LayerBase />
       </div>
-      <section id="version-detail" className="detail" aria-live="polite">
+      <section id="version-detail" className="cell detail" aria-live="polite">
         {chosen && <VersionDetail version={chosen} />}
       </section>
     </div>

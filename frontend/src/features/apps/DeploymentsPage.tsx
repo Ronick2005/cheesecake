@@ -20,7 +20,7 @@ export function DeploymentsPage() {
       <PageHead title="Deployments">
         {canEdit && (
           <Link className="button main-action" to="/new">
-            New app
+            New App
           </Link>
         )}
       </PageHead>

@@ -11,9 +11,9 @@ export function QueryState<T>({ query, children }: Props<T>) {
   if (query.data !== undefined) return children(query.data);
   if (query.error) {
     return (
-      <div role="alert">
+      <div role="alert" className="cell">
         <p className="error">{query.error.message}</p>
-        <button onClick={() => void query.refetch()}>Try again</button>
+        <button onClick={() => void query.refetch()}>Try Again</button>
       </div>
     );
   }

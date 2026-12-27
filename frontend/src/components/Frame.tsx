@@ -5,7 +5,7 @@ import { overviewQuery } from "../api/queries";
 import { useTitle } from "../lib/hooks";
 import { useSession } from "../session/context";
 import { tenantSlug } from "../session/token";
-import { Icon } from "./Icon";
+import { Icon, type IconName } from "./Icon";
 import { Logo } from "./Logo";
 import { Palette } from "./Palette";
 
@@ -14,34 +14,29 @@ const IS_MAC = /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 interface Props {
   title: string;
-  /** Extra content inside the colored top part. */
-  band?: ReactNode;
   children: ReactNode;
 }
 
-/** The top bar and everything below it. */
-export function Frame({ title, band, children }: Props) {
+/** Navigation, and the page next to it. */
+export function Frame({ title, children }: Props) {
   const [isSearching, setSearching] = useState(false);
   useTitle(title);
   useSearchKeys(() => setSearching(true));
   return (
     <div className="frame">
       <header className="bar">
-        <div className="bar-in">
-          <Link className="brand" to="/apps" aria-label="Cheesecake, home">
-            <Logo />
-            <span>Cheesecake</span>
-          </Link>
-          <TenantPicker />
-          <Navigation />
-          <button className="find" aria-label="Search and jump" onClick={() => setSearching(true)}>
-            <Icon name="search" />
-            <span>Search</span>
-            <kbd>{IS_MAC ? "⌘K" : "Ctrl K"}</kbd>
-          </button>
-          <AccountLink />
-        </div>
-        {band && <div className="band">{band}</div>}
+        <Link className="brand" to="/apps" aria-label="Cheesecake, home">
+          <Logo />
+          <span>Cheesecake</span>
+        </Link>
+        <TenantPicker />
+        <button className="find" aria-label="Search and jump" onClick={() => setSearching(true)}>
+          <Icon name="search" />
+          <span>Search</span>
+          <kbd>{IS_MAC ? "⌘K" : "Ctrl K"}</kbd>
+        </button>
+        <Navigation />
+        <AccountLink />
       </header>
       <main className="main">
         <TenantNotice />
@@ -83,7 +78,7 @@ function TenantPicker() {
         </option>
       ))}
       {tenant && !isMember && <option value={tenant.slug}>{tenant.name} (as admin)</option>}
-      <option value={NEW_TENANT}>Create a tenant…</option>
+      <option value={NEW_TENANT}>New Tenant…</option>
     </select>
   );
 }
@@ -94,29 +89,45 @@ function Navigation() {
     <nav className="nav" aria-label="Main">
       {tenant && (
         <>
-          <NavLink to="/apps">Apps</NavLink>
-          <NavLink to="/deployments">Deployments</NavLink>
-          <NavLink to="/activity">Activity</NavLink>
-          <NavLink to="/members">Members</NavLink>
+          <Place to="/apps" icon="apps" name="Apps" />
+          <Place to="/deployments" icon="deployments" name="Deployments" />
+          <Place to="/activity" icon="activity" name="Activity" />
+          <Place to="/members" icon="members" name="Members" />
         </>
       )}
-      {me.admin && <ServerLink />}
+      {me.admin && <ServerPlace />}
     </nav>
   );
 }
 
-function ServerLink() {
+interface PlaceProps {
+  to: string;
+  icon: IconName;
+  name: string;
+  children?: ReactNode;
+}
+
+function Place({ to, icon, name, children }: PlaceProps) {
+  return (
+    <NavLink to={to}>
+      <Icon name={icon} />
+      {name}
+      {children}
+    </NavLink>
+  );
+}
+
+function ServerPlace() {
   const { data } = useQuery(overviewQuery);
   const waiting = data?.tenants.filter((t) => t.status === "pending").length ?? 0;
   return (
-    <NavLink to="/server">
-      Server
+    <Place to="/server" icon="server" name="Server">
       {waiting > 0 && (
         <span className="count" title="Tenants waiting for approval">
           {waiting}
         </span>
       )}
-    </NavLink>
+    </Place>
   );
 }
 
@@ -124,7 +135,8 @@ function AccountLink() {
   const { me } = useSession();
   return (
     <NavLink className="who" to="/account">
-      {me.user}
+      <Icon name="account" />
+      <span className="clip">{me.user}</span>
     </NavLink>
   );
 }
@@ -144,10 +156,8 @@ function TenantNotice() {
 export function PageHead({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="head">
-      <div>
-        <h1>{title}</h1>
-      </div>
-      <div className="row">{children}</div>
+      <h1>{title}</h1>
+      {children && <div className="row">{children}</div>}
     </div>
   );
 }

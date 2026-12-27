@@ -1,61 +1,81 @@
-/* versions: a layer cake you can read */
+/* An app as a layer cake that can be read: every layer is a version. */
 .split {
   display: grid;
   grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  gap: 40px;
+  gap: var(--space-5);
   align-items: start;
 }
 .stack {
-  padding-top: 14px;
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  border-radius: var(--radius-l);
+  background: var(--cell);
 }
 .version {
+  position: relative;
   display: grid;
-  grid-template-columns: 160px minmax(0, 1fr) auto;
-  gap: 18px;
-  width: 100%;
-  height: 56px;
-  min-height: 0;
-  padding: 0 14px 0 0;
-  border: 0;
-  border-radius: 0 var(--r-s) var(--r-s) 0;
-  background: none;
-  text-align: left;
-  font-weight: 400;
+  grid-template-columns: 9rem minmax(0, 1fr) auto;
+  gap: var(--space-4);
   justify-content: stretch;
+  width: 100%;
+  height: 3.5rem;
+  min-height: 0;
+  padding: 0 var(--space-3) 0 0;
+  border-radius: var(--radius-m);
+  background: none;
+  font-weight: 400;
+  text-align: left;
 }
-.version:hover .version-text > :first-child {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.version:focus-visible {
+  border-radius: var(--radius-m);
+  z-index: 2;
 }
-.version[aria-pressed="true"] {
-  background: linear-gradient(to right, transparent 80px, var(--surface) 80px);
-  box-shadow: inset -4px 0 0 var(--berry);
+.version::before {
+  content: "";
+  position: absolute;
+  inset: 2px 0 2px calc(9rem + var(--space-1));
+  border-radius: var(--radius-m);
+}
+.version:hover {
+  background: none;
+}
+.version:hover::before,
+.version[aria-pressed="true"]::before {
+  background: var(--fill);
+}
+.version > * {
+  position: relative;
+}
+.version-text > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .version-text > :first-child {
-  font-weight: 560;
+  font-weight: 600;
 }
 .version .status {
-  font-size: 14px;
+  font-size: var(--footnote);
 }
 .layer {
-  width: 160px;
-  height: 56px;
   position: relative;
   display: block;
+  width: 9rem;
+  height: 3.5rem;
 }
 .layer svg {
+  display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
-  display: block;
 }
 .layer b {
   position: absolute;
-  inset: 11px 0 0;
+  inset: 0.6875rem 0 0;
   display: grid;
   place-items: center;
-  font-size: 17px;
-  font-weight: 620;
+  font-size: var(--headline);
+  font-weight: 600;
   color: #3d2a08;
 }
 .version[aria-pressed="true"] .layer {
@@ -64,9 +84,7 @@
 .layer .wall {
   fill: var(--custard);
 }
-.layer.alt .wall {
-  fill: var(--cream);
-}
+.layer.alt .wall,
 .layer .lid {
   fill: var(--cream);
 }
@@ -74,7 +92,7 @@
   fill: #4a5ac0;
 }
 .layer.live .lid {
-  fill: #8594e6;
+  fill: var(--icing);
 }
 .layer.live b {
   color: #fff;
@@ -88,23 +106,20 @@
 .layer.expired b {
   color: #5b5647;
 }
-.layer.failed .wall {
+.layer.failed :is(.wall, .lid) {
   fill: var(--bad-wash);
   stroke: var(--bad);
   stroke-width: 1.5;
   stroke-dasharray: 5 4;
 }
 .layer.failed .lid {
-  fill: var(--ground);
-  stroke: var(--bad);
-  stroke-width: 1.5;
-  stroke-dasharray: 5 4;
+  fill: var(--cell);
 }
 .layer.failed b {
   color: var(--bad);
 }
 .layer.base {
-  height: 34px;
+  height: 2.125rem;
   overflow: visible;
 }
 .layer.base .wall {
@@ -114,35 +129,23 @@
   fill: var(--plate-edge);
 }
 .detail {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-m);
-  padding: 24px;
   position: sticky;
-  top: 20px;
+  top: var(--space-8);
+  scroll-margin-top: 4.5rem;
 }
-.detail .lead {
-  font-size: 17px;
-  margin: 8px 0 0;
-}
-.detail > .row {
-  margin-top: 18px;
+.lead {
+  margin-top: calc(-1 * var(--space-2));
 }
 .files {
   list-style: none;
-  margin: 4px 0 12px;
+  margin: 0;
   padding: 0;
-  font:
-    14px/1.7 ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    Consolas,
-    monospace;
+  font: var(--footnote) / 1.6 var(--mono);
   overflow-wrap: anywhere;
 }
 .files li::before {
   display: inline-block;
-  width: 20px;
+  width: 1.25rem;
   font-weight: 700;
 }
 .files.added li::before {
@@ -160,14 +163,7 @@
 
 .bake,
 .preview {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-m);
-  padding: 20px 24px;
-  margin-bottom: 28px;
-}
-.bake.failed {
-  border-color: var(--bad);
+  margin-bottom: var(--space-5);
 }
 .bake.failed h2 {
   color: var(--bad);
@@ -175,24 +171,64 @@
 .preview {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 24px;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-l);
   background: var(--warn-wash);
-  border-color: var(--custard);
 }
 .steps {
   list-style: none;
+  margin: 0;
   padding: 0;
-  margin: 14px 0 10px;
   display: grid;
   grid-template-columns: 0.5fr 3fr 0.8fr auto;
-  color: var(--soft);
+  color: var(--label-2);
 }
 .steps .done {
   color: var(--good);
 }
 .steps .now {
-  color: var(--ink);
-  font-weight: 620;
+  color: var(--label);
+  font-weight: 600;
+}
+.address {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+  font-size: min(var(--body), 0.9375rem);
+}
+.address a {
+  display: flex;
+  align-items: center;
+  min-height: var(--control);
+}
+.app-tabs {
+  max-width: 36rem;
+  margin-bottom: var(--space-6);
+}
+@container (max-width: 52rem) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .detail {
+    position: static;
+  }
+}
+@container (max-width: 40rem) {
+  .address {
+    font-size: 0.875rem;
+  }
+  .version {
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
+    gap: var(--space-3);
+  }
+  .version::before {
+    left: calc(5rem + var(--space-1));
+  }
+  .layer {
+    width: 5rem;
+  }
 }

@@ -47,8 +47,8 @@ export function UploadForm({ app, project }: Props) {
   };
 
   return (
-    <form className="block" onSubmit={(event) => void submit(event)}>
-      <div className="picked">
+    <form className="cell block" onSubmit={(event) => void submit(event)}>
+      <div className="setting">
         <div>
           <strong>{kind ?? "Not a project Cheesecake recognises"}</strong>
           <div className="soft small">
@@ -56,7 +56,7 @@ export function UploadForm({ app, project }: Props) {
           </div>
         </div>
         <button type="button" onClick={() => setProject(null)}>
-          Choose another
+          Choose Another
         </button>
       </div>
       {!kind && (
@@ -107,7 +107,7 @@ export function UploadForm({ app, project }: Props) {
         />
       </Field>
       <Field
-        label="Port inside the container"
+        label="Port Inside the Container"
         hint="Only needed if a Dockerfile has no EXPOSE line."
       >
         <input
@@ -126,7 +126,7 @@ export function UploadForm({ app, project }: Props) {
         </button>
         {app && (
           <button type="submit" value="preview" disabled={isBlocked}>
-            Open as preview
+            Open as Preview
           </button>
         )}
       </div>

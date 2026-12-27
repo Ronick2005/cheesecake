@@ -52,7 +52,7 @@ function Question({ title, text, confirm, typed, action, onClose }: QuestionProp
             <input autoComplete="off" value={answer} onChange={(e) => setAnswer(e.target.value)} />
           </label>
         )}
-        <div className="row">
+        <div className="choices">
           <button type="button" onClick={onClose}>
             Cancel
           </button>

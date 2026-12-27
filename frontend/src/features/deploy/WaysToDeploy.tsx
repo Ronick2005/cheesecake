@@ -14,20 +14,24 @@ export function WaysToDeploy({ app }: { app?: string | undefined }) {
     <div className="ways">
       {!app && <ConnectForm />}
       <DropZone app={app} />
-      <details className="way">
-        <summary>From your terminal</summary>
-        <InstallSteps />
-        <DeployCommands app={app} />
-      </details>
-      {!app && (
-        <details className="way">
-          <summary>Where can I find my settings and Dockerfiles?</summary>
-          <p>
-            Open an app after it is created. Environment variables are under Settings. The branch,
-            folder and Dockerfile are under Source.
-          </p>
+      <div className="cell disclosures">
+        <details>
+          <summary>From Your Terminal</summary>
+          <div className="inner">
+            <InstallSteps />
+            <DeployCommands app={app} />
+          </div>
         </details>
-      )}
+        {!app && (
+          <details>
+            <summary>Where can I find my settings and Dockerfiles?</summary>
+            <p className="inner">
+              Open an app after it is created. Environment variables are under Settings. The branch,
+              folder and Dockerfile are under Source.
+            </p>
+          </details>
+        )}
+      </div>
     </div>
   );
 }
@@ -48,12 +52,16 @@ function DropZone({ app }: { app: string | undefined }) {
   };
   const drop = useDropTarget(take);
   return (
-    <div className={drop.isOver ? "zone over" : "zone"} {...drop.handlers}>
-      <h2>{app ? `Drop the new version of ${app} here` : "Or drop a project folder here"}</h2>
-      <p className="soft">A Dockerfile, Node.js, Python or plain HTML project. A .zip works too.</p>
+    <div className={drop.isOver ? "cell zone over" : "cell zone"} {...drop.handlers}>
+      <div>
+        <h2>{app ? `Drop the new version of ${app} here` : "Or drop a project folder here"}</h2>
+        <p className="soft about">
+          A Dockerfile, Node.js, Python or plain HTML project. A .zip works too.
+        </p>
+      </div>
       <div className="row">
         <button className="main-action" type="button" onClick={() => folderInput.current?.click()}>
-          Choose folder
+          Choose Folder
         </button>
         <button type="button" onClick={() => zipInput.current?.click()}>
           Choose .zip

@@ -14,12 +14,14 @@ const LONGEST_NAME = 40;
 export function ConnectForm() {
   const [repo, setRepo] = useState<Repo | null>(null);
   return (
-    <section className="zone solid">
-      <h2>Deploy from GitHub</h2>
-      <p className="soft">
-        Choose a repository and its branches. Every push deploys by itself, with nothing to add to
-        the repository.
-      </p>
+    <section className="cell">
+      <div>
+        <h2>Deploy from GitHub</h2>
+        <p className="soft about">
+          Choose a repository and its branches. Every push deploys by itself, with nothing to add to
+          the repository.
+        </p>
+      </div>
       <RepoPicker onFound={setRepo} />
       {repo && <BranchForm key={repo.repo} repo={repo} />}
     </section>
@@ -70,15 +72,17 @@ function BranchForm({ repo }: { repo: Repo }) {
 
   return (
     <ActionForm action={deploy} submit="Deploy" busy="Connecting…">
-      <h3>Branches</h3>
-      <p className="soft">
-        Each branch you choose becomes its own app with its own address and settings, and deploys
-        again on every push to it.
-      </p>
+      <div>
+        <h3>Branches</h3>
+        <p className="soft about">
+          Each branch you choose becomes its own app with its own address and settings, and deploys
+          again on every push to it.
+        </p>
+      </div>
       {repo.branches.length > MANY_BRANCHES && (
         <input
           type="search"
-          placeholder="Filter branches"
+          placeholder="Filter Branches"
           aria-label="Filter branches"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
@@ -110,7 +114,7 @@ function BranchForm({ repo }: { repo: Repo }) {
           ))}
       </div>
       <Field
-        label="Environment variables"
+        label="Environment Variables"
         hint="Paste a .env file, or leave empty. Every chosen branch starts with these, and you can change them per app later."
       >
         <textarea
@@ -123,41 +127,43 @@ function BranchForm({ repo }: { repo: Repo }) {
         />
       </Field>
       <details>
-        <summary>Folder, port and Dockerfile</summary>
-        <Field
-          label="Folder"
-          hint="Only if the project is not in the main folder of the repository."
-        >
-          <input
-            placeholder="The main folder"
-            spellCheck={false}
-            value={root}
-            onChange={(e) => setRoot(e.target.value)}
-          />
-        </Field>
-        <Field
-          label="Port inside the container"
-          hint="Only needed if a Dockerfile has no EXPOSE line."
-        >
-          <input
-            type="number"
-            min={1}
-            max={65535}
-            placeholder="Found automatically"
-            value={port}
-            onChange={(e) => setPort(e.target.value)}
-          />
-        </Field>
-        <Field label="Dockerfile">
-          <textarea
-            rows={8}
-            className="mono"
-            spellCheck={false}
-            placeholder="Leave empty to use the one in the repository, or let Cheesecake write one"
-            value={dockerfile}
-            onChange={(e) => setDockerfile(e.target.value)}
-          />
-        </Field>
+        <summary>Folder, Port and Dockerfile</summary>
+        <div className="inner">
+          <Field
+            label="Folder"
+            hint="Only if the project is not in the main folder of the repository."
+          >
+            <input
+              placeholder="The main folder"
+              spellCheck={false}
+              value={root}
+              onChange={(e) => setRoot(e.target.value)}
+            />
+          </Field>
+          <Field
+            label="Port Inside the Container"
+            hint="Only needed if a Dockerfile has no EXPOSE line."
+          >
+            <input
+              type="number"
+              min={1}
+              max={65535}
+              placeholder="Found automatically"
+              value={port}
+              onChange={(e) => setPort(e.target.value)}
+            />
+          </Field>
+          <Field label="Dockerfile">
+            <textarea
+              rows={8}
+              className="mono"
+              spellCheck={false}
+              placeholder="Leave empty to use the one in the repository, or let Cheesecake write one"
+              value={dockerfile}
+              onChange={(e) => setDockerfile(e.target.value)}
+            />
+          </Field>
+        </div>
       </details>
     </ActionForm>
   );

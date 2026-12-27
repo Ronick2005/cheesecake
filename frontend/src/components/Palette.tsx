@@ -37,7 +37,7 @@ function buildItems({ me, tenant }: Session, apps: App[], go: (path: string) => 
     ...(tenant
       ? [
           page("Apps", "/apps"),
-          page("New app", "/new"),
+          page("New App", "/new"),
           page("Deployments", "/deployments"),
           page("Activity", "/activity"),
           page("Members", "/members"),
@@ -45,7 +45,7 @@ function buildItems({ me, tenant }: Session, apps: App[], go: (path: string) => 
       : []),
     ...(me.admin ? [page("Server", "/server")] : []),
     page("Account", "/account"),
-    { label: "Sign out", kind: "Page", run: signOut },
+    { label: "Sign Out", kind: "Page", run: signOut },
     ...apps.flatMap(({ name }) =>
       tabs.map(([label, tab]) => ({
         label: `${label} of ${name}`,
