@@ -15,6 +15,14 @@ from .settings import Settings, load
 TIMEOUT = 120
 
 
+class Refused(Exception):
+    """The server said no."""
+
+    def __init__(self, message: str, needs_code: bool = False) -> None:
+        super().__init__(message)
+        self.needs_code = needs_code
+
+
 def _certificates() -> ssl.SSLContext:
     """The system's certificates plus certifi's: Python from python.org on a Mac has none."""
     context = ssl.create_default_context()
@@ -48,21 +56,42 @@ def _open(
         response: HTTPResponse = urllib.request.urlopen(request, timeout=timeout, context=context)
         return response
     except urllib.error.HTTPError as e:
-        sys.exit(f"Error: {_explain(e, settings.server)}")
+        raise _explain(e, settings.server) from None
     except OSError as e:  # includes URLError
         sys.exit(f"Cannot reach {settings.server}: {getattr(e, 'reason', e)}")
 
 
-def _explain(error: urllib.error.HTTPError, server: str) -> str:
+def _explain(error: urllib.error.HTTPError, server: str) -> Refused:
     try:
-        return str(json.loads(error.read())["error"])
+        answer = json.loads(error.read())
+        return Refused(str(answer["error"]), bool(answer.get("needs_code")))
     except Exception:
         hint = " The server may be off or restarting." if error.code >= 500 else ""
-        return f"{server} returned {error.code}.{hint}"
+        return Refused(f"{server} returned {error.code}.{hint}")
 
 
 def call(method: str, path: str, data: Any = None, settings: Optional[Settings] = None) -> Any:
-    """Send JSON, get JSON. Ends the program with a message if the server refuses."""
+    """Send JSON, get JSON. Ends the program with a message if the server refuses.
+
+    Risky changes need a fresh code, so this may ask for one and try again."""
+    try:
+        return _call(method, path, data, settings)
+    except Refused as refusal:
+        if not refusal.needs_code:
+            raise
+        print(
+            "This change needs a code from your authenticator app. Code: ", end="", file=sys.stderr
+        )
+        sys.stderr.flush()
+        try:
+            code = input()
+        except EOFError:  # nobody is there to type it
+            raise refusal from None
+    _call("POST", "/api/session/confirm", {"code": code}, settings)
+    return _call(method, path, data, settings)
+
+
+def _call(method: str, path: str, data: Any, settings: Optional[Settings]) -> Any:
     headers, body = {}, None
     if data is not None:
         headers["Content-Type"] = "application/json"

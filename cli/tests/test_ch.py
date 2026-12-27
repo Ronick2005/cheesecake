@@ -40,6 +40,8 @@ class Handler(BaseHTTPRequestHandler):
         self.server.requests.append(request)
         path = self.path.split("?")[0]
         status, reply = self.server.replies.get(f"{self.command} {path}", (404, {"error": "?"}))
+        if callable(reply):
+            status, reply = reply(request)
         self.send_response(status)
         self.end_headers()
         self.wfile.write(reply if isinstance(reply, bytes) else json.dumps(reply).encode())
@@ -242,3 +244,23 @@ def test_login_in_the_browser(ch, server, tmp_path):
     assert json.loads(saved.read_text())["token"] == "lab_new"
     if os.name != "nt":
         assert saved.stat().st_mode & 0o777 == 0o600
+
+
+def test_risky_changes_ask_for_a_code(ch, server):
+    needs_code = {"error": "Confirm that it is you.", "needs_code": True}
+    confirmed = []
+
+    def confirm(request):
+        confirmed.append(json.loads(request["body"])["code"])
+        return 200, {"ok": True}
+
+    def token(request):
+        return (200, {"token": "chk_new"}) if confirmed else (403, needs_code)
+
+    server.replies["POST /api/token"] = (0, token)
+    server.replies["POST /api/session/confirm"] = (0, confirm)
+    assert "Error: Confirm that it is you." in ch("token", "ci", code=1)
+    output = ch("token", "ci", "--rights", "read", "--days", "7", typed="123456\n")
+    assert "chk_new" in output and confirmed == ["123456"]
+    wish = json.loads(server.requests[-1]["body"])
+    assert wish == {"name": "ci", "tenant": "team", "rights": "read", "days": 7}

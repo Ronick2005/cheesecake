@@ -6,6 +6,8 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, Field, StrictBool, StrictInt
 
 Role = Literal["reader", "contributor", "owner"]
+Provider = Literal["github", "google"]
+Rights = Literal["read", "deploy", "manage"]
 Port = Annotated[StrictInt, Field(ge=1, le=65535)]
 
 ENV_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
@@ -56,28 +58,130 @@ class ServerConfig(BaseModel):
     max_apps: int
     package: str = Field(description="What to install to get the ch command")
     package_server: str = Field(description="The server that package signs in to by default")
+    providers: list[Provider] = Field(description="What people can sign in with at this address")
 
 
 class LoginRequest(BaseModel):
     user: str
     password: str
+    terminal: str = Field(default="", description="The computer's name, when ch signs in")
 
 
-class LoginResponse(BaseModel):
-    token: str
+class Keys(BaseModel):
+    """What a signed-in browser holds."""
+
+    access: str = Field(description="A JWT for the Authorization header. Empty if signed out")
+    renewal: str = Field(default="", description="Empty when it is in a cookie instead")
+    seconds: int = Field(default=0, description="How long the access key lasts")
+
+
+class SignInStep(BaseModel):
+    """What comes next. code and setup need the ticket and a code, signup a username."""
+
+    step: Literal["code", "setup", "signup", "connected"]
+    ticket: str = ""
+    secret: str = ""
+    address: str = Field(default="", description="For the QR code")
+    suggestion: str = Field(default="", description="A free username")
+    account: str = Field(default="", description="The account at GitHub or Google")
+
+
+class SecondStep(BaseModel):
+    ticket: str
+    code: str
+
+
+class SignedIn(BaseModel):
     user: str
-    admin: bool = False
+    keys: Keys | None = None
+    token: str | None = Field(default=None, description="For ch")
+    recovery_codes: list[str] = Field(default=[], description="Only right after the setup")
+
+
+class Renewal(BaseModel):
+    renewal: str = ""
+
+
+class Code(BaseModel):
+    code: str
+
+
+class RecoveryCodes(BaseModel):
+    codes: list[str]
+
+
+class OAuthStart(BaseModel):
+    connect: bool = Field(default=False, description="Add it to the account that is signed in")
+
+
+class WebAddress(BaseModel):
+    url: str
+
+
+class SessionInfo(BaseModel):
+    id: str
+    kind: Literal["browser", "terminal"]
+    device: str
+    address: str
+    created: int
+    used: int
+    current: bool
+
+
+class ConnectedAccount(BaseModel):
+    provider: Provider
+    name: str
+    created: int
+
+
+class ApiToken(BaseModel):
+    id: int
+    name: str
+    tenant: str
+    rights: Rights
+    created: int
+    expires: int
+    used: int | None
+
+
+class NewApiToken(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    tenant: str
+    rights: Rights = "deploy"
+    days: StrictInt = Field(default=90, ge=1, le=365)
+
+
+class SecurityEvent(BaseModel):
+    user: str
+    at: int
+    serious: bool
+    text: str
+    address: str
+    device: str
+
+
+class Security(BaseModel):
+    """Everything on the security part of the Account page."""
+
+    has_password: bool
+    two_step_since: int
+    recovery_left: int
+    connected: list[ConnectedAccount]
+    sessions: list[SessionInfo]
+    tokens: list[ApiToken]
+    events: list[SecurityEvent]
 
 
 class SignupRequest(BaseModel):
     user: str
-    password: str
+    password: str = ""
     tenant: str = ""
     invite: str = ""
+    ticket: str = Field(default="", description="From GitHub or Google, instead of a password")
 
 
 class PasswordChange(BaseModel):
-    old: str
+    old: str = ""
     new: str
 
 
@@ -402,6 +506,7 @@ class TenantSummary(BaseModel):
 class UserSummary(BaseModel):
     name: str
     admin: bool
+    two_step: bool
     tenants: str | None
 
 

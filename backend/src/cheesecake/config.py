@@ -38,6 +38,12 @@ class Settings(BaseSettings):
     # With a portal name, the dashboard is also at https://PORTAL.DOMAIN.
     portal: str = ""
 
+    # Signing in with GitHub or Google. Needs a portal address. See docs/sign-in.md.
+    github_client_id: str = ""
+    github_client_secret: str = Field(default="", repr=False)
+    google_client_id: str = ""
+    google_client_secret: str = Field(default="", repr=False)
+
     package: str = DEFAULT_PACKAGE
     github_poll_seconds: int = 30
 
@@ -45,6 +51,13 @@ class Settings(BaseSettings):
     @classmethod
     def _tidy(cls, value: str) -> str:
         return value.strip().lower()
+
+    @field_validator(
+        "github_client_id", "github_client_secret", "google_client_id", "google_client_secret"
+    )
+    @classmethod
+    def _trim(cls, value: str) -> str:
+        return value.strip()
 
     @property
     def max_upload(self) -> int:

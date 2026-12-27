@@ -11,11 +11,11 @@ from fastapi import APIRouter
 from .. import schemas
 from ..config import settings
 from ..database import database
-from ..dependencies import CurrentAdmin
+from ..dependencies import ConfirmedAdmin, CurrentAdmin, CurrentVisit
 from ..errors import ApiError, Conflict, NotFound
 from ..runtime import apps as registry
 from ..services import apps as app_service
-from ..services import previews, tenants
+from ..services import audit, previews, sessions, tenants, two_step
 from ..services.docker import container, docker
 
 router = APIRouter(prefix="/api", tags=["admin"])
@@ -52,7 +52,8 @@ def overview(_: CurrentAdmin) -> schemas.Overview:
             "FROM tenants t ORDER BY t.status='pending' DESC, t.name"
         ).fetchall()
         user_rows = db.execute(
-            "SELECT u.name, u.admin, (SELECT group_concat(t.name, ', ') FROM members m "
+            "SELECT u.name, u.admin, EXISTS(SELECT 1 FROM two_step s WHERE s.user=u.name) "
+            "AS two_step, (SELECT group_concat(t.name, ', ') FROM members m "
             "JOIN tenants t ON t.slug=m.tenant WHERE m.user=u.name) AS tenants "
             "FROM users u ORDER BY u.name"
         ).fetchall()
@@ -91,13 +92,36 @@ def set_tenant_status(
 
 
 @router.post("/admin/users/{name}/password")
-def reset_password(name: str, _: CurrentAdmin) -> schemas.NewPassword:
+def reset_password(name: str, admin: ConfirmedAdmin, visit: CurrentVisit) -> schemas.NewPassword:
     with database() as db:
         if not tenants.user_exists(db, name):
             raise NotFound(f"No user called '{name}'.")
     password = secrets.token_urlsafe(12)
     tenants.set_password(name, password)
+    with database() as db:
+        text = f"{admin['name']} reset the password of {name}"
+        audit.record(db, name, visit, text, serious=True)
     return schemas.NewPassword(password=password)
+
+
+@router.delete("/admin/users/{name}/two-step")
+def reset_two_step(name: str, admin: ConfirmedAdmin, visit: CurrentVisit) -> schemas.Ok:
+    """For someone who lost their phone and codes. They set up a new app when they sign in."""
+    if name == admin["name"]:
+        raise ApiError("Replace your own authenticator app on the Account page.")
+    with database() as db:
+        if not tenants.user_exists(db, name):
+            raise NotFound(f"No user called '{name}'.")
+        two_step.remove(db, name)
+        sessions.end_all(db, name)
+        text = f"{admin['name']} removed the second step of {name}"
+        audit.record(db, name, visit, text, serious=True)
+    return schemas.Ok()
+
+
+@router.get("/admin/security")
+def security_log(_: CurrentAdmin) -> list[schemas.SecurityEvent]:
+    return [schemas.SecurityEvent.model_validate(e) for e in audit.events(most=200)]
 
 
 @router.get("/users")
@@ -108,18 +132,22 @@ def list_users(_: CurrentAdmin) -> list[schemas.User]:
 
 
 @router.post("/users")
-def add_user(body: schemas.NewUser, _: CurrentAdmin) -> schemas.CreatedUser:
+def add_user(
+    body: schemas.NewUser, admin: ConfirmedAdmin, visit: CurrentVisit
+) -> schemas.CreatedUser:
     password = secrets.token_urlsafe(12)
     with database() as db:
         if tenants.user_exists(db, body.name):
             raise Conflict(f"User '{body.name}' already exists.")
         tenants.create_user(db, body.name, password, body.admin)
         tenants.create_tenant(db, body.name, body.name, "active")
+        kind = "server admin" if body.admin else "user"
+        audit.record(db, body.name, visit, f"{admin['name']} added this {kind}", serious=body.admin)
     return schemas.CreatedUser(name=body.name, password=password)
 
 
 @router.delete("/users/{name}")
-def delete_user(name: str, admin: CurrentAdmin) -> schemas.Ok:
+def delete_user(name: str, admin: ConfirmedAdmin, visit: CurrentVisit) -> schemas.Ok:
     if name == admin["name"]:
         raise ApiError("You cannot remove yourself.")
     with database() as db:
@@ -136,4 +164,7 @@ def delete_user(name: str, admin: CurrentAdmin) -> schemas.Ok:
             )
         if not db.execute("DELETE FROM users WHERE name=?", (name,)).rowcount:
             raise NotFound(f"No user called '{name}'.")
+        audit.record(db, name, visit, f"{admin['name']} removed this user", serious=True)
+        # Someone else may take the name later, and should not see these.
+        db.execute("UPDATE security_events SET user=? WHERE user=?", (f"{name} (removed)", name))
     return schemas.Ok()

@@ -1,5 +1,5 @@
 import pytest
-from conftest import PASSWORD, Client, SignUp
+from conftest import PASSWORD, Client, SignUp, signed_in, terminal
 
 from cheesecake.config import settings
 
@@ -9,7 +9,7 @@ def signup(client: Client, user: str = "olga", **more: str) -> dict:
 
 
 def test_a_new_tenant_waits_for_approval(anyone: Client, admin_client: Client) -> None:
-    olga = Client(anyone.http, signup(anyone).json()["token"])
+    olga, _ = signed_in(anyone.http, signup(anyone).json())
     assert olga.get("/me").json()["tenants"][0]["status"] == "pending"
     assert olga.deploy("shop")["status"] == 403
     assert admin_client.post("/admin/tenants/olga", {"status": "active"}).status_code == 200
@@ -56,13 +56,14 @@ def test_signups_per_address_are_limited(anyone: Client) -> None:
 
 
 def test_logout_and_password_change_end_sessions(anyone: Client, owner: Client) -> None:
-    second = Client(owner.http, owner.post("/token").json()["token"])
+    second, third = Client(owner.http, terminal("olga")), Client(owner.http, terminal("olga"))
     assert owner.post("/logout").status_code == 200
     assert owner.get("/me").status_code == 401
     change = {"old": "nope", "new": "another-password"}
     assert second.post("/passwd", change).status_code == 403
     assert second.post("/passwd", {**change, "old": PASSWORD}).status_code == 200
-    assert second.get("/me").status_code == 401
+    assert second.get("/me").status_code == 200, "the session that made the change stays"
+    assert third.get("/me").status_code == 401
     login = anyone.post("/login", {"user": "olga", "password": "another-password"})
     assert login.status_code == 200
 

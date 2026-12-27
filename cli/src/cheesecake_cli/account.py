@@ -54,8 +54,14 @@ def login(args: Namespace) -> None:
     fresh = Settings(server=_complete_address(args.server or server))
     if args.username:
         print("Signing in to", fresh.server)
-        credentials = {"user": args.username, "password": getpass("Password: ")}
-        answer = call("POST", "/api/login", credentials, fresh)
+        credentials = {
+            "user": args.username,
+            "password": getpass("Password: "),
+            "terminal": socket.gethostname() or "terminal",
+        }
+        ticket = call("POST", "/api/login", credentials, fresh)["ticket"]
+        code = input("Code from your authenticator app: ")
+        answer = call("POST", "/api/login/code", {"ticket": ticket, "code": code}, fresh)
     else:
         answer = _login_with_browser(fresh)
     fresh.token = answer["token"]
@@ -96,12 +102,16 @@ def passwd(_: Namespace) -> None:
     if new != getpass("Again: "):
         sys.exit("Passwords do not match.")
     call("POST", "/api/passwd", {"old": old, "new": new})
-    print("Password changed. Run: ch login")
+    print("Password changed. You are signed out everywhere else.")
 
 
-def token(_: Namespace) -> None:
-    print(call("POST", "/api/token")["token"])
-    hint = "Valid for one year. Use it in CI as CH_TOKEN, together with CH_SERVER."
+def token(args: Namespace) -> None:
+    slug = _current_tenant(call("GET", "/api/me"))
+    if not slug:
+        sys.exit("You are not in a tenant yet.")
+    wish = {"name": args.name, "tenant": slug, "rights": args.rights, "days": args.days}
+    print(call("POST", "/api/token", wish)["token"])
+    hint = f"Works in {slug} for {args.days} days. Use it as CH_TOKEN, together with CH_SERVER."
     print(hint, file=sys.stderr)
 
 

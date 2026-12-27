@@ -1,7 +1,6 @@
 """Signing in a terminal: ch shows a code, and a signed-in browser approves it."""
 
 import hmac
-import re
 import secrets
 import threading
 import time
@@ -33,7 +32,6 @@ class LoginRequests:
         """Returns (code to show, secret to poll with)."""
         raw = "".join(secrets.choice(ALPHABET) for _ in range(8))
         code, secret, now = f"{raw[:4]}-{raw[4:]}", secrets.token_urlsafe(32), time.time()
-        host = re.sub(r"[^\w .\-]", "", host)[:60] or "unknown"
         with self._lock:
             self._requests = {c: r for c, r in self._requests.items() if r.expires > now}
             if len(self._requests) >= MOST:
@@ -41,6 +39,10 @@ class LoginRequests:
             request = LoginRequest(token_hash(secret), now + LIFETIME, host, address)
             self._requests[code] = request
         return code, secret
+
+    def clear(self) -> None:
+        with self._lock:
+            self._requests = {}
 
     def find(self, code: str) -> LoginRequest:
         request = self._requests.get(code.upper())
@@ -52,8 +54,8 @@ class LoginRequests:
         with self._lock:
             self.find(code).user = user
 
-    def poll(self, secret: str) -> str | None:
-        """The user who approved, once. None while waiting."""
+    def poll(self, secret: str) -> LoginRequest | None:
+        """The request once a user has approved it, one time. None while waiting."""
         wanted = token_hash(secret)
         with self._lock:
             for code, request in self._requests.items():
@@ -62,7 +64,8 @@ class LoginRequests:
                         break
                     if request.user:
                         del self._requests[code]
-                    return request.user
+                        return request
+                    return None
         raise NotFound("This login request has expired. Run ch login again.")
 
 

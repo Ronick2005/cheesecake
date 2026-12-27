@@ -141,3 +141,16 @@ pre.short {
   top: var(--space-2);
   right: var(--space-2);
 }
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.after {
+  margin-top: var(--space-3);
+}
+.serious {
+  color: var(--warn);
+  font-weight: 500;
+}

@@ -25,6 +25,7 @@ export const routes: RouteObject[] = [
       { path: "device/:code", element: <DevicePage /> },
       { path: "invite/:code", element: <InvitePage /> },
       { path: "account", element: <AccountPage /> },
+      { path: "connected", element: null }, // back from GitHub or Google, see Root
       { path: "server", element: <ServerPage /> },
       { path: "new-tenant", element: <NewTenantPage /> },
       {

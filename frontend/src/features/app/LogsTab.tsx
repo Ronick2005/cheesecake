@@ -8,7 +8,7 @@ const KEEP_CHUNKS = 3000;
 /** Reads the app's output until it stops or the signal aborts. */
 async function follow(name: string, signal: AbortSignal, onText: (text: string) => void) {
   const path = `/api/apps/${encodeURIComponent(name)}/logs?ping=1&tail=300&follow=1`;
-  const response = await fetch(path, { headers: authHeaders(), signal });
+  const response = await fetch(path, { headers: await authHeaders(), signal });
   if (!response.ok || !response.body) throw await errorFrom(response);
   const reader = response.body.getReader();
   const decoder = new TextDecoder();

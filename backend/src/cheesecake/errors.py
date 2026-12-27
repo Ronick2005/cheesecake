@@ -28,6 +28,13 @@ class Forbidden(ApiError):
     status = 403
 
 
+class NeedsCode(Forbidden):
+    """The person is signed in, but has to type a code before this change."""
+
+    def __init__(self) -> None:
+        super().__init__("Confirm that it is you with a code from your authenticator app.")
+
+
 class NotFound(ApiError):
     status = 404
 
@@ -63,6 +70,9 @@ def describe_validation(error: RequestValidationError) -> str:
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def api_error(_: Request, error: ApiError) -> JSONResponse:
+        if isinstance(error, NeedsCode):
+            body = {"error": str(error), "needs_code": True}
+            return JSONResponse(body, status_code=error.status)
         return _reply(error.status, str(error))
 
     @app.exception_handler(RequestValidationError)

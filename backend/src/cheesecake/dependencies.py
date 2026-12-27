@@ -1,6 +1,5 @@
 """What endpoints need to know about a request: who is asking, from where, for which tenant."""
 
-import time
 from typing import Annotated
 
 from fastapi import Depends, Header
@@ -8,9 +7,9 @@ from starlette.requests import HTTPConnection
 
 from .config import MEGABYTE, settings
 from .database import Row, database, value
-from .errors import ApiError, NotLoggedIn
-from .security import token_hash
-from .services import tenants
+from .errors import ApiError, Forbidden, NeedsCode, NotLoggedIn
+from .services import sessions, tenants
+from .services.audit import Visit, device_name
 
 PORTAL_UPLOAD = 95 * MEGABYTE  # Cloudflare refuses requests over 100 MB on its free plan
 
@@ -53,22 +52,53 @@ def bearer_token(authorization: Annotated[str, Header()] = "") -> str:
     return token
 
 
-def current_user(token: Annotated[str, Depends(bearer_token)]) -> Row:
-    with database() as db:
-        user: Row | None = db.execute(
-            "SELECT u.name, u.admin FROM tokens t JOIN users u ON u.name=t.user "
-            "WHERE t.hash=? AND t.expires>?",
-            (token_hash(token), int(time.time())),
-        ).fetchone()
-    if not user:
-        raise NotLoggedIn("Not logged in, or the login has expired. Run: ch login")
+def caller(token: Annotated[str, Depends(bearer_token)]) -> Row:
+    """A signed-in person or a script with an API token."""
+    return sessions.find(token)
+
+
+def current_user(user: Annotated[Row, Depends(caller)]) -> Row:
+    if not user["session"]:
+        raise Forbidden("API tokens are for apps only. Sign in to change accounts and tenants.")
+    return user
+
+
+def confirmed_user(user: Annotated[Row, Depends(current_user)]) -> Row:
+    """For changes that would let a thief stay: asks for a fresh code."""
+    if not sessions.is_confirmed(user):
+        raise NeedsCode
+    return user
+
+
+def _admin(user: Row) -> Row:
+    if not user["admin"]:
+        raise Forbidden("Only an admin can do that.")
     return user
 
 
 def current_admin(user: Annotated[Row, Depends(current_user)]) -> Row:
-    if not user["admin"]:
-        raise ApiError("Only an admin can do that.", 403)
-    return user
+    return _admin(user)
+
+
+def confirmed_admin(user: Annotated[Row, Depends(current_user)]) -> Row:
+    return confirmed_user(_admin(user))
+
+
+def visit(connection: HTTPConnection) -> Visit:
+    device = device_name(connection.headers.get("user-agent", ""))
+    return Visit(visitor_address(connection), device, is_via_portal(connection))
+
+
+def from_our_pages(connection: HTTPConnection) -> None:
+    """For the few endpoints that read a cookie.
+
+    Apps live on sister addresses of the portal, and browsers count those as the same site. So the
+    cookie's SameSite rule does not keep them out, but these two headers do. No page can fake them.
+    """
+    origin = connection.headers.get("origin")
+    site = connection.headers.get("sec-fetch-site")
+    if (origin and origin != base_url(connection)) or site not in (None, "same-origin"):
+        raise Forbidden("This request came from another website.")
 
 
 class TenantAccess:
@@ -79,10 +109,10 @@ class TenantAccess:
 
     def __call__(
         self,
-        user: Annotated[Row, Depends(current_user)],
+        user: Annotated[Row, Depends(caller)],
         x_tenant: Annotated[str, Header()] = "",
     ) -> Row:
-        slug = x_tenant
+        slug = x_tenant or user.get("only_tenant", "")
         if not slug:
             with database() as db:
                 first = "SELECT tenant FROM members WHERE user=? ORDER BY rowid LIMIT 1"
@@ -95,11 +125,13 @@ class TenantAccess:
         return tenant
 
 
+Caller = Annotated[Row, Depends(caller)]
 CurrentUser = Annotated[Row, Depends(current_user)]
+ConfirmedUser = Annotated[Row, Depends(confirmed_user)]
 CurrentAdmin = Annotated[Row, Depends(current_admin)]
-BearerToken = Annotated[str, Depends(bearer_token)]
-Visitor = Annotated[str, Depends(visitor_address)]
-ViaPortal = Annotated[bool, Depends(is_via_portal)]
+ConfirmedAdmin = Annotated[Row, Depends(confirmed_admin)]
+CurrentVisit = Annotated[Visit, Depends(visit)]
+FromOurPages = Depends(from_our_pages)
 UploadLimit = Annotated[int, Depends(upload_limit)]
 BaseUrl = Annotated[str, Depends(base_url)]
 ReadableTenant = Annotated[Row, Depends(TenantAccess("reader"))]

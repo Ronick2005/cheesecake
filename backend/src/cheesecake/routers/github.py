@@ -6,7 +6,7 @@ from fastapi import APIRouter
 
 from .. import schemas
 from ..database import Row, database, value
-from ..dependencies import CurrentUser, WritableTenant
+from ..dependencies import Caller, WritableTenant
 from ..errors import ApiError, Conflict
 from ..runtime import apps as registry
 from ..runtime import state_lock
@@ -54,7 +54,7 @@ def _commit(access: github.Access, repo: str, branch: str) -> str:
 
 @router.post("/repos/deploy")
 def deploy_repo(
-    body: schemas.RepoDeploy, user: CurrentUser, tenant: WritableTenant
+    body: schemas.RepoDeploy, user: Caller, tenant: WritableTenant
 ) -> schemas.RepoDeployed:
     """Create one app per chosen branch and start deploying them."""
     repo = github.parse_repo(body.repo)
@@ -89,7 +89,7 @@ def deploy_repo(
 
 
 @router.post("/apps/{name}/source")
-def set_source(name: str, body: schemas.SourceChange, user: CurrentUser) -> schemas.Ok:
+def set_source(name: str, body: schemas.SourceChange, user: Caller) -> schemas.Ok:
     """Connect an app to a branch, or change how it is connected."""
     app = app_service.find(user, name, "contributor")
     changes = body.model_dump(exclude_unset=True)
@@ -118,7 +118,7 @@ def set_source(name: str, body: schemas.SourceChange, user: CurrentUser) -> sche
 
 
 @router.delete("/apps/{name}/source")
-def disconnect(name: str, user: CurrentUser) -> schemas.Ok:
+def disconnect(name: str, user: Caller) -> schemas.Ok:
     app = app_service.find(user, name, "contributor")
     with database() as db:
         github.drop_link(db, app)
@@ -127,8 +127,8 @@ def disconnect(name: str, user: CurrentUser) -> schemas.Ok:
 
 
 @router.post("/apps/{name}/source/deploy")
-def deploy_newest(name: str, user: CurrentUser) -> schemas.Ok:
-    app_service.find(user, name, "contributor")
+def deploy_newest(name: str, user: Caller) -> schemas.Ok:
+    app_service.find(user, name, "deploy")
     with database() as db:
         if not value(db, "SELECT 1 FROM links WHERE app=?", name):
             raise ApiError(f"'{name}' is not connected to GitHub.")

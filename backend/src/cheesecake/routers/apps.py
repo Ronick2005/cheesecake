@@ -9,7 +9,7 @@ from fastapi.responses import StreamingResponse
 from .. import schemas
 from ..config import settings
 from ..database import database, value
-from ..dependencies import CurrentUser, ReadableTenant
+from ..dependencies import Caller, ReadableTenant
 from ..errors import ApiError, NotFound
 from ..runtime import apps as registry
 from ..services import apps as service
@@ -36,13 +36,13 @@ def list_apps(tenant: ReadableTenant) -> list[schemas.App]:
 
 
 @router.get("/apps/{name}")
-def get_app(name: str, user: CurrentUser) -> schemas.AppDetail:
+def get_app(name: str, user: Caller) -> schemas.AppDetail:
     app = service.find(user, name)
     return schemas.AppDetail(**dict(service.views([app])[0]), role=app["role"])
 
 
 @router.delete("/apps/{name}")
-def delete_app(name: str, user: CurrentUser) -> schemas.Ok:
+def delete_app(name: str, user: Caller) -> schemas.Ok:
     app = service.find(user, name, "contributor")
     with registry.exclusive(name):
         previews.close(name)
@@ -68,7 +68,7 @@ def delete_app(name: str, user: CurrentUser) -> schemas.Ok:
 
 
 @router.get("/apps/{name}/stats")
-def stats(name: str, user: CurrentUser) -> schemas.Stats:
+def stats(name: str, user: Caller) -> schemas.Stats:
     service.find(user, name)
     form = "{{.CPUPerc}}|{{.MemUsage}}"
     result = docker("stats", "--no-stream", "--format", form, container(name))
@@ -80,7 +80,7 @@ def stats(name: str, user: CurrentUser) -> schemas.Stats:
 
 @router.get("/apps/{name}/health")
 def get_health(
-    name: str, user: CurrentUser, period: Annotated[str, Query(alias="range")] = "day"
+    name: str, user: Caller, period: Annotated[str, Query(alias="range")] = "day"
 ) -> schemas.Health:
     service.find(user, name)
     return health.history(name, week=period == "week")
@@ -89,7 +89,7 @@ def get_health(
 @router.get("/apps/{name}/logs")
 def logs(
     name: str,
-    user: CurrentUser,
+    user: Caller,
     tail: Annotated[int, Query(ge=0)] = 100,
     follow: bool = False,
     ping: bool = False,
@@ -104,14 +104,14 @@ def logs(
 
 
 @router.get("/apps/{name}/env")
-def get_env(name: str, user: CurrentUser) -> dict[str, str | None]:
+def get_env(name: str, user: Caller) -> dict[str, str | None]:
     """Settings often hold passwords, so readers only see the names."""
     app = service.find(user, name)
     return {k: None if app["role"] == "reader" else v for k, v in service.env_of(app).items()}
 
 
 @router.post("/apps/{name}/env")
-def set_env(name: str, body: schemas.EnvChange, user: CurrentUser) -> schemas.Changed:
+def set_env(name: str, body: schemas.EnvChange, user: Caller) -> schemas.Changed:
     service.find(user, name, "contributor")
     with registry.exclusive(name):
         app = service.find(user, name, "contributor")
@@ -126,7 +126,7 @@ def set_env(name: str, body: schemas.EnvChange, user: CurrentUser) -> schemas.Ch
 
 
 @router.post("/apps/{name}/port")
-def set_port(name: str, body: schemas.PortChange, user: CurrentUser) -> schemas.Changed:
+def set_port(name: str, body: schemas.PortChange, user: Caller) -> schemas.Changed:
     service.find(user, name, "contributor")
     with registry.exclusive(name):
         app = service.find(user, name, "contributor")
@@ -143,7 +143,7 @@ def set_port(name: str, body: schemas.PortChange, user: CurrentUser) -> schemas.
 
 
 @router.post("/apps/{name}/public")
-def set_public(name: str, body: schemas.PublicChange, user: CurrentUser) -> schemas.PublicUrl:
+def set_public(name: str, body: schemas.PublicChange, user: Caller) -> schemas.PublicUrl:
     if not settings.domain:
         raise ApiError("This server has no domain, so apps have no public address.")
     app = service.find(user, name, "contributor")
@@ -156,13 +156,13 @@ def set_public(name: str, body: schemas.PublicChange, user: CurrentUser) -> sche
 
 
 @router.get("/apps/{name}/dockerfile")
-def get_dockerfile(name: str, user: CurrentUser) -> schemas.DockerfileView:
+def get_dockerfile(name: str, user: Caller) -> schemas.DockerfileView:
     app = service.find(user, name)
     return schemas.DockerfileView(custom=app["dockerfile"], used=app["built_with"])
 
 
 @router.post("/apps/{name}/dockerfile")
-def set_dockerfile(name: str, body: schemas.DockerfileChange, user: CurrentUser) -> schemas.Ok:
+def set_dockerfile(name: str, body: schemas.DockerfileChange, user: Caller) -> schemas.Ok:
     app = service.find(user, name, "contributor")
     with database() as db:
         db.execute("UPDATE apps SET dockerfile=? WHERE name=?", (body.text, name))
@@ -186,7 +186,7 @@ def list_deployments(tenant: ReadableTenant) -> list[schemas.Version]:
 
 
 @router.get("/apps/{name}/history")
-def history(name: str, user: CurrentUser) -> list[schemas.Version]:
+def history(name: str, user: Caller) -> list[schemas.Version]:
     app = service.find(user, name)
     with database() as db:
         rows = db.execute(
@@ -196,7 +196,7 @@ def history(name: str, user: CurrentUser) -> list[schemas.Version]:
 
 
 @router.get("/apps/{name}/deployments/{version}")
-def deployment_log(name: str, version: int, user: CurrentUser) -> schemas.DeploymentLog:
+def deployment_log(name: str, version: int, user: Caller) -> schemas.DeploymentLog:
     service.find(user, name)
     live = registry.progress.get(name)
     if live and live.id == version:
@@ -214,7 +214,7 @@ def deployment_log(name: str, version: int, user: CurrentUser) -> schemas.Deploy
 
 
 @router.get("/apps/{name}/deployments/{version}/changes")
-def changes(name: str, version: int, user: CurrentUser) -> schemas.Changes:
+def changes(name: str, version: int, user: Caller) -> schemas.Changes:
     """Files added, changed and removed since the last version that worked."""
     service.find(user, name)
     query = "SELECT m.dep, m.files FROM manifests m JOIN deployments d ON d.id=m.dep WHERE d.app=?"
@@ -245,11 +245,11 @@ def changes(name: str, version: int, user: CurrentUser) -> schemas.Changes:
 
 
 @router.post("/apps/{name}/rollback")
-def rollback(name: str, body: schemas.RollbackRequest, user: CurrentUser) -> schemas.RolledBack:
+def rollback(name: str, body: schemas.RollbackRequest, user: Caller) -> schemas.RolledBack:
     """Make another kept version live. Without an id: the one before the current one."""
-    service.find(user, name, "contributor")
+    service.find(user, name, "deploy")
     with registry.exclusive(name):
-        app = service.find(user, name, "contributor")
+        app = service.find(user, name, "deploy")
         current = app["current"] or 0
         with database() as db:
             which = "id=?" if body.id else "id<?"
@@ -276,12 +276,10 @@ def rollback(name: str, body: schemas.RollbackRequest, user: CurrentUser) -> sch
 
 
 @router.post("/apps/{name}/preview")
-def open_preview(
-    name: str, body: schemas.PreviewRequest, user: CurrentUser
-) -> schemas.PreviewOpened:
-    service.find(user, name, "contributor")
+def open_preview(name: str, body: schemas.PreviewRequest, user: Caller) -> schemas.PreviewOpened:
+    service.find(user, name, "deploy")
     with registry.exclusive(name):
-        app = service.find(user, name, "contributor")
+        app = service.find(user, name, "deploy")
         with database() as db:
             row = db.execute(
                 "SELECT id, inner_port FROM deployments WHERE app=? AND id=? AND status='ok'",
@@ -296,8 +294,8 @@ def open_preview(
 
 
 @router.delete("/apps/{name}/preview")
-def close_preview(name: str, user: CurrentUser) -> schemas.Ok:
-    app = service.find(user, name, "contributor")
+def close_preview(name: str, user: Caller) -> schemas.Ok:
+    app = service.find(user, name, "deploy")
     with registry.exclusive(name):
         if previews.close(name):
             service.note(app, user["name"], "Closed the preview")
@@ -305,10 +303,8 @@ def close_preview(name: str, user: CurrentUser) -> schemas.Ok:
 
 
 @router.post("/apps/{name}/{action}")
-def run_action(
-    name: str, action: Literal["start", "stop", "restart"], user: CurrentUser
-) -> schemas.Ok:
-    app = service.find(user, name, "contributor")
+def run_action(name: str, action: Literal["start", "stop", "restart"], user: Caller) -> schemas.Ok:
+    app = service.find(user, name, "deploy")
     with registry.exclusive(name):
         result = docker(action, container(name))
     if result.returncode:

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { api, unwrap, type Schemas } from "../../api/client";
-import { overviewQuery, refresh } from "../../api/queries";
+import { overviewQuery, refresh, securityLogQuery } from "../../api/queries";
 import { ActionButton } from "../../components/ActionButton";
 import { AppAddress } from "../../components/AppAddress";
 import { ConfirmButton } from "../../components/ConfirmButton";
@@ -10,12 +10,13 @@ import { SecretDialog } from "../../components/Copy";
 import { Facts } from "../../components/Facts";
 import { Frame, PageHead } from "../../components/Frame";
 import { QueryState } from "../../components/QueryState";
+import { SecurityLog } from "../../components/SecurityLog";
 import { Status } from "../../components/Status";
 import { Table } from "../../components/Table";
 import { formatGigabytes, formatPercent, plural } from "../../lib/format";
 import { toast } from "../../lib/toast";
 import { useSession } from "../../session/context";
-import { tenantSlug } from "../../session/token";
+import { tenantSlug } from "../../session/tenant";
 
 type Overview = Schemas["Overview"];
 type TenantRow = Schemas["TenantSummary"];
@@ -35,10 +36,24 @@ export function ServerPage() {
             <TenantTable tenants={data.tenants} />
             <AppTable apps={data.apps} tenants={data.tenants} />
             <UserTable users={data.users} />
+            <Log />
           </>
         )}
       </QueryState>
     </Frame>
+  );
+}
+
+function Log() {
+  const events = useQuery(securityLogQuery);
+  return (
+    <section className="block wide">
+      <h2>Security Log</h2>
+      <p className="soft">Sign-ins and changes to accounts, for 180 days. This shows the newest.</p>
+      <QueryState query={events}>
+        {(data) => <SecurityLog events={data} showUser empty="Nothing yet." />}
+      </QueryState>
+    </section>
   );
 }
 
@@ -187,18 +202,26 @@ function UserTable({ users }: { users: UserRow[] }) {
   return (
     <section className="block wide">
       <h2>Users</h2>
-      <Table columns={["User", "Tenants", ""]} empty="No users yet.">
+      <Table columns={["User", "Two-Step", "Tenants", ""]} empty="No users yet.">
         {users.map((user) => (
           <tr key={user.name}>
             <td>
               <strong>{user.name}</strong>
               {user.admin && <span className="soft"> server admin</span>}
             </td>
+            <td>
+              {user.two_step ? (
+                <span className="status good">On</span>
+              ) : (
+                <span className="status warn">Not yet</span>
+              )}
+            </td>
             <td>{user.tenants ?? <span className="soft">None</span>}</td>
             <td className="end">
               {user.name !== me.user && (
                 <UserActions
                   name={user.name}
+                  hasTwoStep={user.two_step}
                   onReset={(password) => setReset({ name: user.name, password })}
                 />
               )}
@@ -218,11 +241,22 @@ function UserTable({ users }: { users: UserRow[] }) {
   );
 }
 
-function UserActions({ name, onReset }: { name: string; onReset: (password: string) => void }) {
+interface UserActionsProps {
+  name: string;
+  hasTwoStep: boolean;
+  onReset: (password: string) => void;
+}
+
+function UserActions({ name, hasTwoStep, onReset }: UserActionsProps) {
   const params = { path: { name } };
   const resetPassword = async () => {
     const answer = await unwrap(api.POST("/api/admin/users/{name}/password", { params }));
     onReset(answer.password);
+  };
+  const removeTwoStep = async () => {
+    await api.DELETE("/api/admin/users/{name}/two-step", { params });
+    toast(`${name} sets up a new app at the next sign-in`);
+    await refresh("admin");
   };
   const remove = async () => {
     await api.DELETE("/api/users/{name}", { params });
@@ -238,6 +272,15 @@ function UserActions({ name, onReset }: { name: string; onReset: (password: stri
         confirm="Reset Password"
         action={resetPassword}
       />
+      {hasTwoStep && (
+        <ConfirmButton
+          label="Reset Two-Step"
+          title={`Remove ${name}'s second step?`}
+          text="Only do this if you are sure that it is really them who lost their phone. They are signed out, and set up a new app at the next sign-in."
+          confirm="Remove Second Step"
+          action={removeTwoStep}
+        />
+      )}
       <ConfirmButton
         className="danger"
         label="Remove"

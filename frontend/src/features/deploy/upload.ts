@@ -15,17 +15,17 @@ interface Upload {
  * Sends a project. Resolves as soon as the server starts deploying, because the app's page shows the
  * rest. This uses XMLHttpRequest because fetch cannot report upload progress.
  */
-export function uploadProject(upload: Upload): Promise<void> {
+export async function uploadProject(upload: Upload): Promise<void> {
   const { app, project, note, port, isPreview, onProgress } = upload;
   const query = new URLSearchParams({ ping: "1", source: "browser", note: note.trim() });
   if (port) query.set("port", port);
   if (isPreview) query.set("preview", "1");
   const total = projectSize(project);
+  const headers = await authHeaders();
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
     request.open("POST", `/api/apps/${encodeURIComponent(app)}/deploy?${query}`);
-    for (const [name, value] of Object.entries(authHeaders()))
-      request.setRequestHeader(name, value);
+    for (const [name, value] of Object.entries(headers)) request.setRequestHeader(name, value);
     request.upload.onprogress = (event) => onProgress(event.loaded / (event.total || total || 1));
     request.onreadystatechange = () => {
       if (request.readyState === XMLHttpRequest.LOADING && request.status === 200) resolve();

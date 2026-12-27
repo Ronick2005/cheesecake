@@ -95,7 +95,14 @@ CHEESECAKE_MAX_UPLOAD_MB=300
 #   closed    only people with an invite link
 CHEESECAKE_SIGNUP=approval
 CHEESECAKE_TENANT_MAX_APPS=10
+
+# Signing in with GitHub or Google. docs/sign-in.md says where to get these.
+#CHEESECAKE_GITHUB_CLIENT_ID=
+#CHEESECAKE_GITHUB_CLIENT_SECRET=
+#CHEESECAKE_GOOGLE_CLIENT_ID=
+#CHEESECAKE_GOOGLE_CLIENT_SECRET=
 SETTINGS
+  chmod 600 "$CONFIG"  # it can hold secrets
   [ -z "$DOMAIN" ] || change_setting CHEESECAKE_DOMAIN "$DOMAIN"
   [ "$PORTAL" = keep ] || change_setting CHEESECAKE_PORTAL "$PORTAL"
   if [ -n "$(setting CHEESECAKE_PORTAL)" ] && [ -z "$(setting CHEESECAKE_DOMAIN)" ]; then
@@ -130,7 +137,7 @@ RestartSec=3
 [Install]
 WantedBy=multi-user.target
 SERVICE
-  # For the admin of this machine: sudo cheesecake adduser NAME
+  # For the admin of this machine: sudo cheesecake adduser NAME, or reset-two-step NAME
   cat > /usr/local/bin/cheesecake <<COMMAND
 #!/bin/bash
 [ "\$(id -u)" = 0 ] || { echo "Run this with sudo."; exit 1; }
@@ -200,6 +207,7 @@ say_goodbye() {
   echo "Cheesecake is running. Open the dashboard and sign in:"
   [ -z "$portal" ] || echo "  https://$portal.$domain   from anywhere"
   echo "  http://$ip:$(setting CHEESECAKE_PORT)   on your home network"
+  echo "Signing in takes two steps: have a phone with an authenticator app ready the first time."
   echo "It shows how to install the ch command on your computers."
   if [ -n "$domain" ]; then
     local proxy_port

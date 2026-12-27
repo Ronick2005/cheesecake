@@ -46,9 +46,9 @@ repository is fetched.
 
 - Every app belongs to a tenant. Readers look, contributors change apps, owners also manage members.
 - For people outside a tenant, its apps do not exist: they get "not found", never "not allowed".
-- Logins are tokens in a header, not cookies. On the home network all apps share the server's host
-  name, and a browser would send a cookie to each of them.
-- Only hashes of tokens and passwords are stored.
+- API tokens have a tenant and rights of their own. `Caller` in `dependencies.py` accepts them,
+  `CurrentUser` only people, and `ConfirmedUser` only people who typed a code in the last ten minutes.
+- [sign-in.md](sign-in.md) explains sessions, the second step, GitHub and Google.
 
 ## Behind Cloudflare
 

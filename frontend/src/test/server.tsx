@@ -6,6 +6,7 @@ import type { AppDetail, Schemas } from "../api/client";
 import { queryClient } from "../api/queries";
 import { Toasts } from "../components/Toasts";
 import { routes } from "../router";
+import { ConfirmCode } from "../session/ConfirmCode";
 
 export const me: Schemas["Me"] = {
   user: "olga",
@@ -24,6 +25,7 @@ export const config: Schemas["ServerConfig"] = {
   max_apps: 10,
   package: "cheesecake-cli",
   package_server: "",
+  providers: [],
 };
 export const app: AppDetail = {
   name: "shop",
@@ -55,6 +57,7 @@ interface Call {
   path: string;
   body: unknown;
   tenant: string | null;
+  key: string | null;
 }
 
 /** An error the server would send. */
@@ -62,6 +65,7 @@ export class Refusal {
   constructor(
     readonly status: number,
     readonly error: string,
+    readonly needsCode = false,
   ) {}
 }
 
@@ -76,15 +80,22 @@ export function fakeServer(replies: Record<string, Reply>): Call[] {
     const key = `${request.method} ${path}`;
     const text = await request.text();
     const tenant = request.headers.get("X-Tenant");
-    calls.push({ method: request.method, path, body: text ? JSON.parse(text) : null, tenant });
+    const authorization = request.headers.get("Authorization");
+    const body: unknown = text ? JSON.parse(text) : null;
+    calls.push({ method: request.method, path, body, tenant, key: authorization });
     const known = key in all ? all[key] : new Refusal(404, `No reply for ${key}`);
     const reply: Reply = typeof known === "function" ? (known as () => Reply)() : known;
     if (reply instanceof Refusal)
-      return Response.json({ error: reply.error }, { status: reply.status });
+      return Response.json(
+        { error: reply.error, needs_code: reply.needsCode },
+        { status: reply.status },
+      );
     return Response.json(reply);
   });
   return calls;
 }
+
+export const keys = (access: string) => ({ access, renewal: `${access}-next`, seconds: 600 });
 
 /** The whole dashboard at an address. */
 export function open(path: string) {
@@ -92,6 +103,7 @@ export function open(path: string) {
   render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
+      <ConfirmCode />
       <Toasts />
     </QueryClientProvider>,
   );

@@ -7,7 +7,7 @@ import { Gate } from "../../components/Gate";
 import { aOrAn } from "../../lib/format";
 import { useTitle } from "../../lib/hooks";
 import { useSession } from "../../session/context";
-import { tenantSlug } from "../../session/token";
+import { tenantSlug } from "../../session/tenant";
 
 export function InvitePage() {
   const { code = "" } = useParams();

@@ -6,7 +6,7 @@ import time
 from collections.abc import Callable
 
 from .config import settings
-from .services import github, health, previews
+from .services import audit, github, health, previews, sessions
 from .services.deployments import queue_from_github
 from .services.proxy import sync_proxy
 
@@ -33,4 +33,5 @@ def _check_github() -> None:
 def start() -> None:
     threading.Thread(target=sync_proxy, daemon=True).start()
     _repeat(60, health.take_samples, previews.close_expired)
+    _repeat(3600, sessions.forget_old, audit.forget_old)
     _repeat(settings.github_poll_seconds, _check_github)

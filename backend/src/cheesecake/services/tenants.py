@@ -7,9 +7,11 @@ import time
 from ..config import settings
 from ..database import Connection, Row, database, value
 from ..errors import ApiError, Conflict, Forbidden, NotFound
-from ..security import DAY, hash_password, token_hash
+from ..security import DAY, NO_PASSWORD, check_password, hash_password, token_hash
+from . import sessions
 
-RANK = {"reader": 1, "contributor": 2, "owner": 3}
+# "deploy" is between the roles: API tokens can have it, people get it as contributors.
+RANK = {"reader": 1, "deploy": 2, "contributor": 3, "owner": 4}
 NAME = re.compile(r"[a-z][a-z0-9-]{1,38}[a-z0-9]")
 INVITE_DAYS = 7
 
@@ -25,30 +27,34 @@ def record(db: Connection, tenant: str, app: str | None, user: str, text: str) -
 # ---- users
 
 
-def check_account(name: str, password: str) -> None:
+def check_username(name: str) -> None:
     if not NAME.fullmatch(name):
         raise ApiError(
             "Usernames use 3-40 lowercase letters, digits and dashes, and start with a letter."
         )
-    if len(password) < 10:
-        raise ApiError("Passwords need at least 10 characters.")
 
 
 def user_exists(db: Connection, name: str) -> bool:
     return bool(value(db, "SELECT 1 FROM users WHERE name=?", name))
 
 
-def create_user(db: Connection, name: str, password: str, admin: bool = False) -> None:
-    check_account(name, password)
-    db.execute("INSERT INTO users VALUES(?,?,?)", (name, hash_password(password), int(admin)))
+def create_user(db: Connection, name: str, password: str | None, admin: bool = False) -> None:
+    """Without a password, someone can only sign in with GitHub or Google."""
+    check_username(name)
+    hashed = NO_PASSWORD
+    if password is not None:
+        check_password(password, name)
+        hashed = hash_password(password)
+    db.execute("INSERT INTO users VALUES(?,?,?)", (name, hashed, int(admin)))
 
 
-def set_password(name: str, password: str) -> None:
-    """Also signs the user out everywhere."""
-    check_account(name, password)
+def set_password(name: str, password: str, keep: str | None = None) -> None:
+    """Also signs the user out everywhere, except in the session to keep."""
+    check_password(password, name)
+    hashed = hash_password(password)
     with database() as db:
-        db.execute("UPDATE users SET pw=? WHERE name=?", (hash_password(password), name))
-        db.execute("DELETE FROM tokens WHERE user=?", (name,))
+        db.execute("UPDATE users SET pw=? WHERE name=?", (hashed, name))
+        sessions.end_all(db, name, keep)
 
 
 # ---- tenants
@@ -72,16 +78,23 @@ def create_tenant(db: Connection, title: str, user: str, status: str) -> str:
 
 
 def membership(user: Row, slug: str, need: str = "reader") -> Row:
-    """The tenant and the user's role in it. Server admins count as owners everywhere."""
+    """The tenant and the user's role in it. Server admins count as owners everywhere.
+
+    An API token works in one tenant only, with the rights of its owner or fewer."""
     with database() as db:
         tenant = db.execute("SELECT * FROM tenants WHERE slug=?", (slug,)).fetchone()
         role = value(db, "SELECT role FROM members WHERE tenant=? AND user=?", slug, user["name"])
     if user["admin"]:
         role = "owner"
-    if not tenant or not role:
+    if not tenant or not role or user.get("only_tenant", slug) != slug:
         raise NotFound(f"You are not in a tenant called '{slug}'.")
+    if user.get("most", RANK["owner"]) < RANK[need]:
+        raise Forbidden("This API token does not have the rights for that.")
     if RANK[role] < RANK[need]:
-        raise Forbidden(f"This needs the {need} role in {tenant['name']}. You are a {role}.")
+        needed = "contributor" if need == "deploy" else need
+        raise Forbidden(f"This needs the {needed} role in {tenant['name']}. You are a {role}.")
+    if user.get("most", RANK["owner"]) < RANK[role]:
+        role = "contributor" if user["most"] == RANK["contributor"] else "reader"
     return {**tenant, "role": role}
 
 

@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 from cheesecake import streaming
 from cheesecake.config import settings
 from cheesecake.main import create_app
-from cheesecake.services import proxy
+from cheesecake.services import logins, proxy
 
 
 @pytest.fixture
@@ -63,9 +63,7 @@ def test_only_our_proxy_may_name_the_visitor(portal: str, http: TestClient) -> N
     def address(client: TestClient, host: str) -> str:
         headers = {"Host": host, "X-Real-IP": "203.0.113.9"}
         code = client.post("/api/device", json={"host": "x"}, headers=headers).json()["code"]
-        from cheesecake.routers import accounts
-
-        return accounts.login_requests.find(code).address
+        return logins.login_requests.find(code).address
 
     local = TestClient(http.app, client=("127.0.0.1", 5000))
     outside = TestClient(http.app, client=("192.168.1.20", 5000))

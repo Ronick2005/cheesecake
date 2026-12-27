@@ -1,25 +1,44 @@
-import { useState } from "react";
-import { api, unwrap } from "../../api/client";
-import { ActionForm } from "../../components/ActionForm";
-import { Field } from "../../components/Field";
+import { useQuery } from "@tanstack/react-query";
+import { securityQuery } from "../../api/queries";
 import { Frame, PageHead } from "../../components/Frame";
-import { toast } from "../../lib/toast";
+import { QueryState } from "../../components/QueryState";
+import { SecurityLog } from "../../components/SecurityLog";
 import { useSession } from "../../session/context";
-import { sessionToken, signOut } from "../../session/token";
+import { signOut } from "../../session/keys";
+import { ApiTokens } from "./ApiTokens";
+import { ConnectedAccounts } from "./ConnectedAccounts";
 import { InstallSteps } from "./InstallSteps";
+import { PasswordForm } from "./PasswordForm";
+import { Sessions } from "./Sessions";
+import { TwoStep } from "./TwoStep";
 
 export function AccountPage() {
   const { me } = useSession();
+  const security = useQuery(securityQuery);
   return (
     <Frame title="Account">
       <PageHead title={me.user}>
-        <button onClick={signOut}>Sign Out</button>
+        <button onClick={() => void signOut()}>Sign Out</button>
       </PageHead>
-      <section className="block">
-        <h2>Change Password</h2>
-        <p className="soft">This signs you out everywhere, including your terminals.</p>
-        <PasswordForm />
-      </section>
+      <QueryState query={security}>
+        {(data) => (
+          <>
+            <TwoStep since={data.two_step_since} left={data.recovery_left} />
+            <PasswordForm hasPassword={data.has_password} />
+            <ConnectedAccounts connected={data.connected} />
+            <Sessions sessions={data.sessions} />
+            <ApiTokens tokens={data.tokens} />
+            <section className="block">
+              <h2>Security Log</h2>
+              <p className="soft">
+                If you see something that was not you, change your password. That signs out everyone
+                else.
+              </p>
+              <SecurityLog events={data.events} empty="Nothing yet." />
+            </section>
+          </>
+        )}
+      </QueryState>
       <section className="block">
         <h2>Use It from Your Terminal</h2>
         <div className="cell">
@@ -27,41 +46,5 @@ export function AccountPage() {
         </div>
       </section>
     </Frame>
-  );
-}
-
-function PasswordForm() {
-  const { me } = useSession();
-  const [old, setOld] = useState("");
-  const [next, setNext] = useState("");
-  const change = async () => {
-    await api.POST("/api/passwd", { body: { old, new: next } });
-    const body = { user: me.user, password: next };
-    const { token } = await unwrap(api.POST("/api/login", { body }));
-    toast("Password changed");
-    sessionToken.set(token);
-  };
-  return (
-    <ActionForm className="cell" action={change} submit="Change Password" busy="Changing…">
-      <Field label="Current Password">
-        <input
-          type="password"
-          autoComplete="current-password"
-          required
-          value={old}
-          onChange={(e) => setOld(e.target.value)}
-        />
-      </Field>
-      <Field label="New Password" hint="At least 10 characters.">
-        <input
-          type="password"
-          autoComplete="new-password"
-          minLength={10}
-          required
-          value={next}
-          onChange={(e) => setNext(e.target.value)}
-        />
-      </Field>
-    </ActionForm>
   );
 }

@@ -3,7 +3,9 @@ import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach } from "vitest";
 import { queryClient } from "../api/queries";
 import { toasts } from "../lib/toast";
-import { sessionToken, tenantSlug } from "../session/token";
+import { firstStep } from "../session/first-step";
+import { takeKeys } from "../session/keys";
+import { tenantSlug } from "../session/tenant";
 
 // jsdom does not know modal dialogs yet.
 HTMLDialogElement.prototype.showModal = function () {
@@ -14,7 +16,8 @@ HTMLDialogElement.prototype.close = function () {
 };
 
 beforeEach(() => {
-  sessionToken.set("token");
+  takeKeys({ access: "key", renewal: "renewal", seconds: 600 });
+  firstStep.set(null);
   tenantSlug.set(null);
   toasts.set([]);
 });

@@ -12,7 +12,7 @@ import { QueryState } from "../../components/QueryState";
 import { Status } from "../../components/Status";
 import { toast } from "../../lib/toast";
 import { useSession, useTenant } from "../../session/context";
-import { tenantSlug } from "../../session/token";
+import { tenantSlug } from "../../session/tenant";
 import { closePreview, deployNewest, makeLive } from "./actions";
 import { DeploymentProgress } from "./DeploymentProgress";
 import { branchUrl } from "./sources";

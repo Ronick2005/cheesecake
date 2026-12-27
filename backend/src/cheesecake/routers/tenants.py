@@ -7,7 +7,7 @@ from fastapi import APIRouter
 from .. import schemas
 from ..config import settings
 from ..database import Connection, database, value
-from ..dependencies import CurrentUser
+from ..dependencies import Caller, CurrentUser
 from ..errors import Conflict, NotFound, TooManyRequests
 from ..runtime import state_lock
 from ..services import tenants as service
@@ -34,7 +34,7 @@ def create_tenant(body: schemas.NewTenant, user: CurrentUser) -> schemas.TenantS
 
 
 @router.get("/tenants/{slug}")
-def get_tenant(slug: str, user: CurrentUser) -> schemas.Tenant:
+def get_tenant(slug: str, user: Caller) -> schemas.Tenant:
     tenant = service.membership(user, slug)
     with database() as db:
         members = db.execute(
@@ -68,7 +68,7 @@ def delete_tenant(slug: str, user: CurrentUser) -> schemas.Ok:
 
 
 @router.get("/tenants/{slug}/activity")
-def activity(slug: str, user: CurrentUser) -> list[schemas.Event]:
+def activity(slug: str, user: Caller) -> list[schemas.Event]:
     service.membership(user, slug)
     with database() as db:
         rows = db.execute(

@@ -5,6 +5,7 @@ import sys
 from typing import Callable
 
 from . import __version__, account, apps, deploying
+from .api import Refused
 
 Command = Callable[[argparse.Namespace], None]
 
@@ -30,7 +31,10 @@ def build_parser() -> argparse.ArgumentParser:
     add("logout", account.logout, "sign out")
     add("whoami", account.whoami, "show the signed-in user")
     add("passwd", account.passwd, "change your password")
-    add("token", account.token, "create a one-year token for CI")
+    c = add("token", account.token, "create a token for scripts, for the current tenant only")
+    c.add_argument("name", nargs="?", default="ch token", help="to recognize it by")
+    c.add_argument("--rights", choices=["read", "deploy", "manage"], default="deploy")
+    c.add_argument("--days", type=int, default=90, help="how long it lasts, up to 365")
     add("dashboard", account.dashboard, "open the dashboard in your browser")
     c = add("tenant", account.tenant, "list, switch or create tenants, or invite someone")
     c.add_argument("op", choices=["list", "use", "create", "invite"])
@@ -87,6 +91,8 @@ def main() -> None:
     args = build_parser().parse_args()
     try:
         args.run(args)
+    except Refused as refusal:
+        sys.exit(f"Error: {refusal}")
     except KeyboardInterrupt:
         sys.exit("\nCancelled.")
 

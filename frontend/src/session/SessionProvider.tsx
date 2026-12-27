@@ -5,7 +5,7 @@ import { configQuery, meQuery, refresh, tenantQuery } from "../api/queries";
 import { Gate } from "../components/Gate";
 import { useStore } from "../lib/store";
 import { SessionContext, type CurrentTenant, type Session } from "./context";
-import { tenantSlug } from "./token";
+import { tenantSlug } from "./tenant";
 
 function pickTenant(
   me: Schemas["Me"],
@@ -53,9 +53,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const retry = () => Promise.all([me.refetch(), config.refetch()]);
     return (
       <Gate>
-        <h1>Cannot load the dashboard</h1>
+        <h1>Cannot Load the Dashboard</h1>
         <p className="error">{error.message}</p>
-        <button onClick={() => void retry()}>Try again</button>
+        <button onClick={() => void retry()}>Try Again</button>
       </Gate>
     );
   }

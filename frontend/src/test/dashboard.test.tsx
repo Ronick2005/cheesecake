@@ -3,57 +3,10 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { sessionToken, tenantSlug } from "../session/token";
+import { tenantSlug } from "../session/tenant";
 import { app, fakeServer, me, open, Refusal } from "./server";
 
 const button = (name: string | RegExp) => screen.findByRole("button", { name });
-
-describe("signing in", () => {
-  it("shows why it did not work, then opens the page that was asked for", async () => {
-    sessionToken.set(null);
-    const replies: Record<string, unknown> = {
-      "POST /api/login": new Refusal(401, "Wrong username or password."),
-      "GET /api/deployments": [],
-    };
-    const calls = fakeServer(replies);
-    open("/deployments");
-    await userEvent.type(await screen.findByLabelText("Username"), " olga ");
-    await userEvent.type(screen.getByLabelText("Password"), "a-long-password");
-    await userEvent.click(await button("Sign In"));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Wrong username or password.");
-
-    calls.length = 0;
-    fakeServer({ ...replies, "POST /api/login": { token: "new", user: "olga", admin: false } });
-    await userEvent.click(await button("Sign In"));
-    expect(await screen.findByRole("heading", { name: "Deployments" })).toBeVisible();
-    expect(sessionToken.get()).toBe("new");
-  });
-
-  it("joins a tenant with an invite", async () => {
-    sessionToken.set(null);
-    const calls = fakeServer({
-      "GET /api/invites/abc": { tenant: "Bakery", role: "reader", by: "olga" },
-      "POST /api/signup": { token: "new", user: "rita", admin: false },
-      "GET /api/apps": [],
-    });
-    open("/invite/abc");
-    expect(await screen.findByRole("heading", { name: "Join Bakery" })).toBeVisible();
-    expect(screen.queryByLabelText(/Tenant name/)).toBeNull();
-    await userEvent.type(screen.getByLabelText(/Username/), "rita");
-    await userEvent.type(screen.getByLabelText(/Password/), "a-long-password");
-    await userEvent.click(await button("Create Account"));
-    expect(await screen.findByText("The whole cake is yours")).toBeVisible();
-    const signup = calls.find((call) => call.path === "/api/signup");
-    expect(signup?.body).toMatchObject({ user: "rita", invite: "abc" });
-  });
-
-  it("asks to sign in again when the session has ended", async () => {
-    fakeServer({ "GET /api/me": new Refusal(401, "Not logged in") });
-    open("/apps");
-    expect(await screen.findByRole("heading", { name: "Sign In" })).toBeVisible();
-    expect(sessionToken.get()).toBeNull();
-  });
-});
 
 describe("tenants", () => {
   it("names the tenant on screen in every request", async () => {

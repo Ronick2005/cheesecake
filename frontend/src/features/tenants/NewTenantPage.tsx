@@ -6,7 +6,7 @@ import { ActionForm } from "../../components/ActionForm";
 import { Field } from "../../components/Field";
 import { Frame, PageHead } from "../../components/Frame";
 import { useSession } from "../../session/context";
-import { tenantSlug } from "../../session/token";
+import { tenantSlug } from "../../session/tenant";
 
 export function NewTenantPage() {
   const { me, config } = useSession();

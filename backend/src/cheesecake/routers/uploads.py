@@ -12,7 +12,7 @@ from starlette.requests import ClientDisconnect
 
 from ..config import MEGABYTE, settings
 from ..database import Row, database, value
-from ..dependencies import CurrentUser, TenantAccess, UploadLimit
+from ..dependencies import Caller, TenantAccess, UploadLimit
 from ..errors import ApiError, Conflict, NotFound, TooLarge
 from ..runtime import apps as registry
 from ..runtime import state_lock
@@ -37,9 +37,9 @@ def _app_exists(name: str) -> bool:
 def _allow(user: Row, name: str, tenant: str) -> Row | None:
     """May this user deploy here? Returns the tenant a new app would go to, None if it exists."""
     if not _app_exists(name):
-        return TenantAccess("contributor")(user, tenant)
+        return TenantAccess("deploy")(user, tenant)
     try:
-        service.find(user, name, "contributor")
+        service.find(user, name, "deploy")
     except NotFound:
         message = f"The name '{name}' is taken. Pick another with --name."
         raise Conflict(message) from None
@@ -80,7 +80,7 @@ async def _save(request: Request, limit: int) -> Path:
 async def deploy_upload(
     request: Request,
     name: str,
-    user: CurrentUser,
+    user: Caller,
     limit: UploadLimit,
     port: Annotated[int | None, Query(ge=1, le=65535)] = None,
     note: str = "",
@@ -103,7 +103,7 @@ async def deploy_upload(
 
     def work(emit: Emit) -> dict[str, Any]:
         with registry.exclusive(name):
-            app = service.find(user, name, "contributor")
+            app = service.find(user, name, "deploy")
             if preview and not app["current"]:
                 raise ApiError(FIRST_DEPLOY)
             version = deploy(

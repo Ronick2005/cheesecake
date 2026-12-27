@@ -22,7 +22,7 @@ sudo bash cheesecake-install.sh your.domain --portal
 
 The domain is optional. With one, public apps open at `https://APP.your.domain`, and `--portal` puts
 the dashboard at `https://portal.your.domain`. Both need a Cloudflare tunnel, see
-[going online](docs/going-online.md).
+[going online](docs/going-online.md). For GitHub, Google and lost phones, see [signing in](docs/sign-in.md).
 
 Running the script again updates Cheesecake. Accounts, apps and settings stay, and if the new version
 does not start, the previous one is put back. The first run also carries over a version 1 server.
@@ -46,7 +46,7 @@ This works the same on Mac, Linux and Windows. See [cli/README.md](cli/README.md
 | [`backend/`](backend) | The API, and everything that talks to Docker, GitHub and nginx | Python, FastAPI, SQLite |
 | [`cli/`](cli) | The `ch` command | Python, standard library only |
 | [`installer/`](installer) | Packs all of it into one script | Bash |
-| [`docs/`](docs) | [Architecture](docs/architecture.md), [design rules](docs/design.md), [going online](docs/going-online.md) | |
+| [`docs/`](docs) | [Architecture](docs/architecture.md), [design rules](docs/design.md), [going online](docs/going-online.md), [signing in](docs/sign-in.md) | |
 
 ## Work on it
 

@@ -55,6 +55,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/login/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Second Step */
+        post: operations["second_step"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/session/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Renew
+         * @description The next access key. An empty one means that nobody is signed in.
+         */
+        post: operations["renew"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/session/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm
+         * @description A fresh code, for the changes that need one.
+         */
+        post: operations["confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/logout": {
         parameters: {
             query?: never;
@@ -89,7 +146,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/token": {
+    "/api/oauth/{provider}/start": {
         parameters: {
             query?: never;
             header?: never;
@@ -98,15 +155,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create Ci Token */
-        post: operations["create_ci_token"];
+        /** Start Oauth */
+        post: operations["start_oauth"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/passwd": {
+    "/api/oauth/finish": {
         parameters: {
             query?: never;
             header?: never;
@@ -115,8 +172,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Change Password */
-        post: operations["change_password"];
+        /** Finish Oauth */
+        post: operations["finish_oauth"];
         delete?: never;
         options?: never;
         head?: never;
@@ -186,6 +243,182 @@ export interface paths {
         /** Approve Device Login */
         post: operations["approve_device_login"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/security": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show Security */
+        get: operations["show_security"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/passwd": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change Password
+         * @description Ends every other session and token. Someone without a password gets one.
+         */
+        post: operations["change_password"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/two-step/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Two Step
+         * @description A new authenticator app. The old one works until the first code from the new one.
+         */
+        post: operations["start_two_step"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/two-step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replace Two Step */
+        post: operations["replace_two_step"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** New Recovery Codes */
+        post: operations["new_recovery_codes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/connected/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Disconnect Account */
+        delete: operations["disconnect_account"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** End Session */
+        delete: operations["end_session"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/end-others": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End Other Sessions */
+        post: operations["end_other_sessions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Api Token */
+        post: operations["create_api_token"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tokens/{token_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Api Token */
+        delete: operations["delete_api_token"];
         options?: never;
         head?: never;
         patch?: never;
@@ -364,6 +597,43 @@ export interface paths {
         put?: never;
         /** Reset Password */
         post: operations["reset_password"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{name}/two-step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Reset Two Step
+         * @description For someone who lost their phone and codes. They set up a new app when they sign in.
+         */
+        delete: operations["reset_two_step"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/security": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Security Log */
+        get: operations["security_log"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -823,6 +1093,26 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ApiToken */
+        ApiToken: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Tenant */
+            tenant: string;
+            /**
+             * Rights
+             * @enum {string}
+             */
+            rights: "read" | "deploy" | "manage";
+            /** Created */
+            created: number;
+            /** Expires */
+            expires: number;
+            /** Used */
+            used: number | null;
+        };
         /** App */
         App: {
             /** Name */
@@ -962,6 +1252,23 @@ export interface components {
              * @default []
              */
             removed: string[];
+        };
+        /** Code */
+        Code: {
+            /** Code */
+            code: string;
+        };
+        /** ConnectedAccount */
+        ConnectedAccount: {
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "github" | "google";
+            /** Name */
+            name: string;
+            /** Created */
+            created: number;
         };
         /** CreatedUser */
         CreatedUser: {
@@ -1129,24 +1436,41 @@ export interface components {
             /** By */
             by: string;
         };
+        /**
+         * Keys
+         * @description What a signed-in browser holds.
+         */
+        Keys: {
+            /**
+             * Access
+             * @description A JWT for the Authorization header. Empty if signed out
+             */
+            access: string;
+            /**
+             * Renewal
+             * @description Empty when it is in a cookie instead
+             * @default
+             */
+            renewal: string;
+            /**
+             * Seconds
+             * @description How long the access key lasts
+             * @default 0
+             */
+            seconds: number;
+        };
         /** LoginRequest */
         LoginRequest: {
             /** User */
             user: string;
             /** Password */
             password: string;
-        };
-        /** LoginResponse */
-        LoginResponse: {
-            /** Token */
-            token: string;
-            /** User */
-            user: string;
             /**
-             * Admin
-             * @default false
+             * Terminal
+             * @description The computer's name, when ch signs in
+             * @default
              */
-            admin: boolean;
+            terminal: string;
         };
         /** Me */
         Me: {
@@ -1183,6 +1507,24 @@ export interface components {
              */
             role: "reader" | "contributor" | "owner";
         };
+        /** NewApiToken */
+        NewApiToken: {
+            /** Name */
+            name: string;
+            /** Tenant */
+            tenant: string;
+            /**
+             * Rights
+             * @default deploy
+             * @enum {string}
+             */
+            rights: "read" | "deploy" | "manage";
+            /**
+             * Days
+             * @default 90
+             */
+            days: number;
+        };
         /** NewInvite */
         NewInvite: {
             /** Code */
@@ -1213,6 +1555,15 @@ export interface components {
              */
             admin: boolean;
         };
+        /** OAuthStart */
+        OAuthStart: {
+            /**
+             * Connect
+             * @description Add it to the account that is signed in
+             * @default false
+             */
+            connect: boolean;
+        };
         /** Ok */
         Ok: {
             /**
@@ -1234,7 +1585,10 @@ export interface components {
         };
         /** PasswordChange */
         PasswordChange: {
-            /** Old */
+            /**
+             * Old
+             * @default
+             */
             old: string;
             /** New */
             new: string;
@@ -1293,6 +1647,19 @@ export interface components {
             id: number;
             /** Status */
             status: string;
+        };
+        /** RecoveryCodes */
+        RecoveryCodes: {
+            /** Codes */
+            codes: string[];
+        };
+        /** Renewal */
+        Renewal: {
+            /**
+             * Renewal
+             * @default
+             */
+            renewal: string;
         };
         /** Repo */
         Repo: {
@@ -1381,6 +1748,48 @@ export interface components {
             /** Notes */
             notes: string[];
         };
+        /** SecondStep */
+        SecondStep: {
+            /** Ticket */
+            ticket: string;
+            /** Code */
+            code: string;
+        };
+        /**
+         * Security
+         * @description Everything on the security part of the Account page.
+         */
+        Security: {
+            /** Has Password */
+            has_password: boolean;
+            /** Two Step Since */
+            two_step_since: number;
+            /** Recovery Left */
+            recovery_left: number;
+            /** Connected */
+            connected: components["schemas"]["ConnectedAccount"][];
+            /** Sessions */
+            sessions: components["schemas"]["SessionInfo"][];
+            /** Tokens */
+            tokens: components["schemas"]["ApiToken"][];
+            /** Events */
+            events: components["schemas"]["SecurityEvent"][];
+        };
+        /** SecurityEvent */
+        SecurityEvent: {
+            /** User */
+            user: string;
+            /** At */
+            at: number;
+            /** Serious */
+            serious: boolean;
+            /** Text */
+            text: string;
+            /** Address */
+            address: string;
+            /** Device */
+            device: string;
+        };
         /** ServerConfig */
         ServerConfig: {
             /** Version */
@@ -1406,12 +1815,96 @@ export interface components {
              * @description The server that package signs in to by default
              */
             package_server: string;
+            /**
+             * Providers
+             * @description What people can sign in with at this address
+             */
+            providers: ("github" | "google")[];
+        };
+        /** SessionInfo */
+        SessionInfo: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "browser" | "terminal";
+            /** Device */
+            device: string;
+            /** Address */
+            address: string;
+            /** Created */
+            created: number;
+            /** Used */
+            used: number;
+            /** Current */
+            current: boolean;
+        };
+        /**
+         * SignInStep
+         * @description What comes next. code and setup need the ticket and a code, signup a username.
+         */
+        SignInStep: {
+            /**
+             * Step
+             * @enum {string}
+             */
+            step: "code" | "setup" | "signup" | "connected";
+            /**
+             * Ticket
+             * @default
+             */
+            ticket: string;
+            /**
+             * Secret
+             * @default
+             */
+            secret: string;
+            /**
+             * Address
+             * @description For the QR code
+             * @default
+             */
+            address: string;
+            /**
+             * Suggestion
+             * @description A free username
+             * @default
+             */
+            suggestion: string;
+            /**
+             * Account
+             * @description The account at GitHub or Google
+             * @default
+             */
+            account: string;
+        };
+        /** SignedIn */
+        SignedIn: {
+            /** User */
+            user: string;
+            keys?: components["schemas"]["Keys"] | null;
+            /**
+             * Token
+             * @description For ch
+             */
+            token?: string | null;
+            /**
+             * Recovery Codes
+             * @description Only right after the setup
+             * @default []
+             */
+            recovery_codes: string[];
         };
         /** SignupRequest */
         SignupRequest: {
             /** User */
             user: string;
-            /** Password */
+            /**
+             * Password
+             * @default
+             */
             password: string;
             /**
              * Tenant
@@ -1423,6 +1916,12 @@ export interface components {
              * @default
              */
             invite: string;
+            /**
+             * Ticket
+             * @description From GitHub or Google, instead of a password
+             * @default
+             */
+            ticket: string;
         };
         /** Source */
         Source: {
@@ -1536,6 +2035,8 @@ export interface components {
             name: string;
             /** Admin */
             admin: boolean;
+            /** Two Step */
+            two_step: boolean;
             /** Tenants */
             tenants: string | null;
         };
@@ -1577,6 +2078,11 @@ export interface components {
             /** Commit Sha */
             commit_sha: string;
         };
+        /** WebAddress */
+        WebAddress: {
+            /** Url */
+            url: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -1609,7 +2115,9 @@ export interface operations {
     login: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "user-agent"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1625,7 +2133,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LoginResponse"];
+                    "application/json": components["schemas"]["SignInStep"];
                 };
             };
             /** @description Validation Error */
@@ -1658,7 +2166,110 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LoginResponse"];
+                    "application/json": components["schemas"]["SignInStep"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    second_step: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecondStep"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignedIn"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    renew: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                "__Host-ch"?: string;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Renewal"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Keys"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Code"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
                 };
             };
             /** @description Validation Error */
@@ -1734,16 +2345,22 @@ export interface operations {
             };
         };
     };
-    create_ci_token: {
+    start_oauth: {
         parameters: {
             query?: never;
             header?: {
                 authorization?: string;
             };
-            path?: never;
+            path: {
+                provider: "github" | "google";
+            };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OAuthStart"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -1751,7 +2368,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Token"];
+                    "application/json": components["schemas"]["WebAddress"];
                 };
             };
             /** @description Validation Error */
@@ -1765,20 +2382,16 @@ export interface operations {
             };
         };
     };
-    change_password: {
+    finish_oauth: {
         parameters: {
             query?: never;
-            header?: {
-                authorization?: string;
-            };
+            header?: never;
             path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PasswordChange"];
+            cookie?: {
+                "__Host-ch-oauth"?: string;
             };
         };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -1786,7 +2399,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Ok"];
+                    "application/json": components["schemas"]["SignInStep"];
                 };
             };
             /** @description Validation Error */
@@ -1907,6 +2520,334 @@ export interface operations {
             };
             path: {
                 code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    show_security: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Security"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_password: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_two_step: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInStep"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_two_step: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecondStep"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodes"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    new_recovery_codes: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodes"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    disconnect_account: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path: {
+                provider: "github" | "google";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_session: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_other_sessions: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_api_token: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewApiToken"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Token"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_api_token: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path: {
+                token_id: number;
             };
             cookie?: never;
         };
@@ -2361,6 +3302,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NewPassword"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_two_step: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    security_log: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityEvent"][];
                 };
             };
             /** @description Validation Error */

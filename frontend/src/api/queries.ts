@@ -27,6 +27,16 @@ export const overviewQuery = queryOptions({
   refetchInterval: 60_000,
 });
 
+export const securityQuery = queryOptions({
+  queryKey: ["security"],
+  queryFn: () => unwrap(api.GET("/api/security")),
+});
+
+export const securityLogQuery = queryOptions({
+  queryKey: ["admin", "security"],
+  queryFn: () => unwrap(api.GET("/api/admin/security")),
+});
+
 export const inviteQuery = (code: string) =>
   queryOptions({
     queryKey: ["invite", code],

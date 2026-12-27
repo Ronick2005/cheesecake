@@ -1,5 +1,7 @@
 import createClient from "openapi-fetch";
-import { sessionToken, signOut, tenantSlug } from "../session/token";
+import { askForCode } from "../session/confirm";
+import { accessKey, forgetKeys, signedIn } from "../session/keys";
+import { tenantSlug } from "../session/tenant";
 import type { components, paths } from "./schema";
 
 export type Schemas = components["schemas"];
@@ -13,9 +15,9 @@ export class ApiError extends Error {}
 const OFFLINE = "The server is not answering. Check that it is on and that you are connected.";
 
 /** Headers for the few requests that do not go through the client below: uploads and logs. */
-export function authHeaders(): Record<string, string> {
+export async function authHeaders(): Promise<Record<string, string>> {
   const headers: Record<string, string> = {};
-  const token = sessionToken.get();
+  const token = await accessKey();
   const tenant = tenantSlug.get();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (tenant) headers["X-Tenant"] = tenant;
@@ -28,26 +30,40 @@ export async function errorFrom(response: Response): Promise<ApiError> {
   return new ApiError(isMessage ? String(body.error) : `The server returned ${response.status}.`);
 }
 
-export const api = createClient<paths>({
-  baseUrl: window.location.origin,
-  fetch: (request) => fetch(request),
-});
+/** Risky changes need a fresh code. This asks for it and sends the request again. */
+async function send(request: Request): Promise<Response> {
+  const again = request.clone();
+  const response = await fetch(request);
+  if (response.status !== 403) return response;
+  const answer = (await response
+    .clone()
+    .json()
+    .catch(() => null)) as { needs_code?: boolean } | null;
+  if (!answer?.needs_code) return response;
+  await askForCode();
+  for (const [name, value] of Object.entries(await authHeaders())) again.headers.set(name, value);
+  return fetch(again);
+}
+
+export const api = createClient<paths>({ baseUrl: window.location.origin, fetch: send });
 
 api.use({
-  onRequest({ request }) {
-    for (const [name, value] of Object.entries(authHeaders())) request.headers.set(name, value);
+  async onRequest({ request }) {
+    const headers = Object.entries(await authHeaders());
+    for (const [name, value] of headers) request.headers.set(name, value);
     return request;
   },
   async onResponse({ request, response }) {
     if (response.ok) return;
-    const isLogin = new URL(request.url).pathname === "/api/login";
-    if (response.status === 401 && sessionToken.get() && !isLogin) {
-      signOut();
+    if (response.status === 401 && signedIn.get() && request.headers.has("Authorization")) {
+      forgetKeys();
       throw new ApiError("Your session has ended. Sign in again.");
     }
     throw await errorFrom(response);
   },
-  onError: () => new ApiError(OFFLINE),
+  // fetch throws a TypeError when it gets no answer. Other errors explain themselves.
+  onError: ({ error }) =>
+    error instanceof Error && !(error instanceof TypeError) ? error : new ApiError(OFFLINE),
 });
 
 /** Refused requests throw above, so what is left has data. */

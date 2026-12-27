@@ -4,7 +4,7 @@ import { Link, NavLink, useNavigate } from "react-router";
 import { overviewQuery } from "../api/queries";
 import { useTitle } from "../lib/hooks";
 import { useSession } from "../session/context";
-import { tenantSlug } from "../session/token";
+import { tenantSlug } from "../session/tenant";
 import { Icon, type IconName } from "./Icon";
 import { Logo } from "./Logo";
 import { Palette } from "./Palette";

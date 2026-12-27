@@ -1,9 +1,11 @@
 """Every test gets its own server: an empty database and a pretend Docker."""
 
+import base64
 import io
 import json
 import sys
 import tarfile
+import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -14,12 +16,49 @@ from fastapi.testclient import TestClient
 from cheesecake import background, database, runtime, security
 from cheesecake.config import settings
 from cheesecake.main import create_app
-from cheesecake.routers import accounts, admin, apps, github, uploads
+from cheesecake.routers import admin, apps, github, uploads
 from cheesecake.services import apps as app_service
-from cheesecake.services import containers, deployments, health, logins, previews, proxy, tenants
+from cheesecake.services import (
+    containers,
+    deployments,
+    health,
+    logins,
+    oauth,
+    previews,
+    proxy,
+    sessions,
+    tenants,
+    two_step,
+)
 from cheesecake.services import github as github_service
+from cheesecake.services.audit import Visit
 
 PASSWORD = "a-long-password"
+
+
+def terminal(user: str) -> str:
+    """The token of a terminal that has just signed in."""
+    with database.database() as db:
+        return sessions.open_terminal(db, user, Visit("192.0.2.1", "laptop"))
+
+
+class App:
+    """Someone's authenticator app. Every code works once, so it can also look into the future."""
+
+    def __init__(self, secret: str) -> None:
+        self.secret, self.step = base64.b32decode(secret), int(time.time()) // 30 - 2
+
+    def code(self) -> str:
+        self.step = max(self.step + 1, int(time.time()) // 30 - 1)
+        return two_step.code_at(self.secret, self.step)
+
+
+def signed_in(http: TestClient, first: dict[str, Any], tenant: str = "") -> tuple["Client", App]:
+    """Goes from the answer to the first step to a signed-in browser, setting up an app."""
+    app = App(first["secret"])
+    answer = http.post("/api/login/code", json={"ticket": first["ticket"], "code": app.code()})
+    assert answer.status_code == 200, answer.text
+    return Client(http, answer.json()["keys"]["access"], tenant), app
 
 
 def pack(files: dict[str, str]) -> bytes:
@@ -108,9 +147,15 @@ def http(tmp_path: Path, docker: Docker, monkeypatch: pytest.MonkeyPatch) -> Ite
         name = "registry" if hasattr(module, "registry") else "apps"
         monkeypatch.setattr(module, name, registry)
     monkeypatch.setattr(app_service, "registry", registry)
-    monkeypatch.setattr(accounts, "login_limiter", security.LoginLimiter())
-    monkeypatch.setattr(accounts, "signup_limiter", security.SignupLimiter())
-    monkeypatch.setattr(accounts, "login_requests", logins.LoginRequests())
+    monkeypatch.setattr(security, "COST", (2**8, 8, 1))  # quick, because tests sign in a lot
+    for remembered in (
+        security.login_limiter,
+        security.code_limiter,
+        security.signup_limiter,
+        logins.login_requests,
+        oauth.attempts,
+    ):
+        remembered.clear()
     with TestClient(create_app()) as client:
         yield client
 
@@ -125,7 +170,7 @@ def admin_client(http: TestClient) -> Client:
     with database.database() as db:
         tenants.create_user(db, "chef", PASSWORD, admin=True)
         tenants.create_tenant(db, "chef", "chef", "active")
-    return Client(http, security.create_token("chef", 1), "chef")
+    return Client(http, terminal("chef"), "chef")
 
 
 SignUp = Callable[..., Client]
@@ -142,7 +187,7 @@ def sign_up(http: TestClient) -> SignUp:
                 db.execute("INSERT INTO members VALUES(?,?,?)", (tenant, name, role))
             else:
                 tenants.create_tenant(db, name, name, "active")
-        return Client(http, security.create_token(name, 1), tenant or name)
+        return Client(http, terminal(name), tenant or name)
 
     return make
 
